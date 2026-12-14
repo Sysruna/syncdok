@@ -43,3 +43,19 @@ venv/
 *.sqlite
 *.sqlite3
 .postgres-data/
+# --- additional local env files (keep the example) ---
+.env.*
+!.env.example
+# --- OS / editors ---
+Thumbs.db
+*.swp
+# --- local agent / scratch output ---
+.claude/
+.cursor/
+.aider*
+.auto_dev/
+handoffs/
+tool-results/
+# --- misc local files ---
+*.tmp
+*.bak
