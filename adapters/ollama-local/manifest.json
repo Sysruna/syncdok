@@ -1,0 +1,16 @@
+{
+  "name": "ollama-local",
+  "displayName": "Ollama (local model)",
+  "description": "A worker on a local model server. Nothing leaves the machine, so no provider terms apply.",
+  "pattern": "local",
+  "runtime": "python3",
+  "capabilities": ["poll", "send", "ack", "handoff"],
+  "requires": [],
+  "tosCompliance": {
+    "noConsumerOAuthProxy": true,
+    "noWebScraping": true,
+    "officialApiOrMcpOnly": true
+  },
+  "docs": "./README.md",
+  "homepage": "https://github.com/ollama/ollama/blob/main/docs/api.md"
+}

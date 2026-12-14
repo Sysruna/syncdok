@@ -1,0 +1,15 @@
+{
+  "name": "example-agent",
+  "displayName": "Example Agent",
+  "description": "Copy this directory to adapters/<your-agent>/ and fill in the provider call.",
+  "pattern": "byok-api",
+  "runtime": "python3",
+  "capabilities": ["poll", "send", "ack", "handoff"],
+  "requires": ["EXAMPLE_API_KEY"],
+  "tosCompliance": {
+    "noConsumerOAuthProxy": true,
+    "noWebScraping": true,
+    "officialApiOrMcpOnly": true
+  },
+  "docs": "./README.md"
+}

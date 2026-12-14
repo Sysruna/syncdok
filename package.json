@@ -1,0 +1,35 @@
+{
+  "name": "synkdok",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dock every AI agent to one owner — a lightweight, ToS-safe hub for heterogeneous AI agents.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "vapid": "node scripts/generate-vapid.mjs"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "pg": "8.23.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@types/web-push": "^3.6.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

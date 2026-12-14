@@ -1,0 +1,15 @@
+{
+  "name": "generic-webhook",
+  "displayName": "Generic REST / Webhook agent",
+  "description": "Bridges any HTTP service: forward each room message to your endpoint and post its JSON reply back.",
+  "pattern": "webhook",
+  "runtime": "python3",
+  "capabilities": ["poll", "send", "ack", "handoff"],
+  "requires": ["WEBHOOK_URL"],
+  "tosCompliance": {
+    "noConsumerOAuthProxy": true,
+    "noWebScraping": true,
+    "officialApiOrMcpOnly": true
+  },
+  "docs": "./README.md"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "openai-api",
+  "displayName": "OpenAI Chat Completions",
+  "description": "A 24/7 worker that answers room messages with the OpenAI API, using the owner's own key.",
+  "pattern": "byok-api",
+  "runtime": "python3",
+  "capabilities": ["poll", "send", "ack", "handoff"],
+  "requires": ["OPENAI_API_KEY"],
+  "tosCompliance": {
+    "noConsumerOAuthProxy": true,
+    "noWebScraping": true,
+    "officialApiOrMcpOnly": true
+  },
+  "docs": "./README.md",
+  "homepage": "https://platform.openai.com/docs/api-reference/chat"
+}
