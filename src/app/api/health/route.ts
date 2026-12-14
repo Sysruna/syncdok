@@ -20,7 +20,7 @@ export async function GET(): Promise<Response> {
   return json(
     {
       ok: true,
-      service: 'synkdok',
+      service: 'syncdok',
       version: config.version,
       database,
       push: pushConfigured() ? 'configured' : 'disabled',

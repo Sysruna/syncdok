@@ -30,7 +30,7 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   return handle(async () => {
     if (config.ownerKey === '') {
-      throw badRequest('owner_key_not_configured', 'Set SYNKDOK_OWNER_KEY on the server');
+      throw badRequest('owner_key_not_configured', 'Set SYNCDOK_OWNER_KEY on the server');
     }
     const body = await readJson(request);
     const key = requireString(body, 'key', { min: 8, max: 500 });

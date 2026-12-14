@@ -9,7 +9,7 @@ export interface VapidConfig {
   subject: string;
 }
 
-export interface SynkDokConfig {
+export interface SyncDokConfig {
   databaseUrl: string;
   dbSsl: boolean;
   ownerKey: string;
@@ -56,24 +56,24 @@ export function parseGroups(raw: string | undefined): Record<string, string[]> {
   }
 }
 
-export const config: SynkDokConfig = {
+export const config: SyncDokConfig = {
   databaseUrl: str('DATABASE_URL'),
-  dbSsl: str('SYNKDOK_DB_SSL') === '1',
-  ownerKey: str('SYNKDOK_OWNER_KEY'),
-  baseUrl: str('SYNKDOK_BASE_URL', 'http://localhost:3000').replace(/\/+$/, ''),
-  cookieSecret: str('SYNKDOK_COOKIE_SECRET') || str('SYNKDOK_OWNER_KEY'),
-  groups: parseGroups(process.env.SYNKDOK_GROUPS),
-  sealKey: str('SYNKDOK_SEAL_KEY'),
+  dbSsl: str('SYNCDOK_DB_SSL') === '1',
+  ownerKey: str('SYNCDOK_OWNER_KEY'),
+  baseUrl: str('SYNCDOK_BASE_URL', 'http://localhost:3000').replace(/\/+$/, ''),
+  cookieSecret: str('SYNCDOK_COOKIE_SECRET') || str('SYNCDOK_OWNER_KEY'),
+  groups: parseGroups(process.env.SYNCDOK_GROUPS),
+  sealKey: str('SYNCDOK_SEAL_KEY'),
   vapid: {
     publicKey: str('NEXT_PUBLIC_VAPID_PUBLIC_KEY') || str('VAPID_PUBLIC_KEY'),
     privateKey: str('VAPID_PRIVATE_KEY'),
     subject: str('VAPID_SUBJECT', 'mailto:owner@example.com'),
   },
-  inviteTtlHours: num('SYNKDOK_INVITE_TTL_HOURS', 24, 1, 720),
-  handoffTtlMinutes: num('SYNKDOK_HANDOFF_TTL_MINUTES', 15, 1, 1440),
+  inviteTtlHours: num('SYNCDOK_INVITE_TTL_HOURS', 24, 1, 720),
+  handoffTtlMinutes: num('SYNCDOK_HANDOFF_TTL_MINUTES', 15, 1, 1440),
   consoleSessionHours: 12,
   version: '1.0.0',
 };
 
 /** Names an agent may not take: they are routing keywords or reserved rows. */
-export const RESERVED_NAMES = ['owner', 'all', 'everyone', 'group', 'system', 'synkdok', 'admin'];
+export const RESERVED_NAMES = ['owner', 'all', 'everyone', 'group', 'system', 'syncdok', 'admin'];

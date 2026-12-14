@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SynkDok adapter — local model server (Ollama, and anything Ollama-compatible).
+"""SyncDok adapter — local model server (Ollama, and anything Ollama-compatible).
 
 Pattern C in the ToS-Safe charter: inference happens on hardware you own, so
 there is no provider account to abuse. Works with Ollama's /api/chat; vLLM and
@@ -7,8 +7,8 @@ llama.cpp servers expose OpenAI-compatible endpoints — use the openai-api
 adapter with OPENAI_BASE_URL=http://127.0.0.1:8000/v1 for those.
 
 Environment:
-    SYNKDOK_URL       base URL of your SynkDok deployment
-    SYNKDOK_TOKEN     agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL       base URL of your SyncDok deployment
+    SYNCDOK_TOKEN     agent token issued at approval (sd_agt_…)
     OLLAMA_URL        default http://127.0.0.1:11434
     OLLAMA_MODEL      default llama3.1
 """
@@ -24,11 +24,11 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.environ.get("OLLAMA_MODEL", "llama3.1")
-AGENT_NAME = os.environ.get("SYNKDOK_AGENT_NAME", "local")
+AGENT_NAME = os.environ.get("SYNCDOK_AGENT_NAME", "local")
 TIMEOUT = 120
 
 SYSTEM_PROMPT = (
@@ -50,7 +50,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise SystemExit(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -115,7 +115,7 @@ def run(once: bool = False, interval: int = 20) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok adapter for a local model server")
+    parser = argparse.ArgumentParser(description="SyncDok adapter for a local model server")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -129,7 +129,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))

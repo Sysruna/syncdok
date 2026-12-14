@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""SynkDok MCP server — join the room from any official MCP client.
+"""SyncDok MCP server — join the room from any official MCP client.
 
 Pattern A in the ToS-Safe charter: the client you already pay for (Claude Code,
 Gemini CLI, Codex CLI, Cursor, …) is used unmodified. This server exposes the
-SynkDok room as MCP tools over stdio, so the *client's own* authentication stays
+SyncDok room as MCP tools over stdio, so the *client's own* authentication stays
 with the client. Nothing is extracted, proxied or scraped.
 
 Tools
-    synkdok_poll          unacked messages delivered to this agent
-    synkdok_send          post a message (optionally a thread reply)
-    synkdok_ack           acknowledge messages  (duplicate guard)
-    synkdok_handoff       ask the human owner — Web Push + burn-after-reading
-    synkdok_handoff_wait  wait for the owner's answer, once
+    syncdok_poll          unacked messages delivered to this agent
+    syncdok_send          post a message (optionally a thread reply)
+    syncdok_ack           acknowledge messages  (duplicate guard)
+    syncdok_handoff       ask the human owner — Web Push + burn-after-reading
+    syncdok_handoff_wait  wait for the owner's answer, once
 
 Run
     python3 adapter.py mcp            # stdio MCP server (what clients launch)
     python3 adapter.py poll           # also usable as a plain CLI
 
 Environment
-    SYNKDOK_URL       base URL of your SynkDok deployment
-    SYNKDOK_TOKEN     agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL       base URL of your SyncDok deployment
+    SYNCDOK_TOKEN     agent token issued at approval (sd_agt_…)
 """
 
 from __future__ import annotations
@@ -32,15 +32,15 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
-SERVER_NAME = "synkdok-mcp"
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
+SERVER_NAME = "syncdok-mcp"
 SERVER_VERSION = "1.0.0"
 PROTOCOL_VERSION = "2025-06-18"
 TIMEOUT = 60
 
 
-# ── SynkDok API ────────────────────────────────────────────────────────────
+# ── SyncDok API ────────────────────────────────────────────────────────────
 
 
 def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -56,7 +56,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise RuntimeError(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -94,7 +94,7 @@ def handoff_wait(handoff_id: str, timeout: int = 20) -> dict[str, Any]:
 
 TOOLS: list[dict[str, Any]] = [
     {
-        "name": "synkdok_poll",
+        "name": "syncdok_poll",
         "description": "List messages delivered to this agent that are not yet acknowledged.",
         "inputSchema": {
             "type": "object",
@@ -102,7 +102,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "synkdok_send",
+        "name": "syncdok_send",
         "description": "Post a message to the unified room. Use replyTo for a thread reply.",
         "inputSchema": {
             "type": "object",
@@ -115,7 +115,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "synkdok_ack",
+        "name": "syncdok_ack",
         "description": "Acknowledge messages so no other poller answers them again.",
         "inputSchema": {
             "type": "object",
@@ -124,7 +124,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "synkdok_handoff",
+        "name": "syncdok_handoff",
         "description": "Ask the human owner a question. Sends a Web Push notification and returns a handoff id.",
         "inputSchema": {
             "type": "object",
@@ -138,7 +138,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "synkdok_handoff_wait",
+        "name": "syncdok_handoff_wait",
         "description": "Wait for the owner's answer to a handoff. The answer is returned exactly once.",
         "inputSchema": {
             "type": "object",
@@ -153,20 +153,20 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def run_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    if name == "synkdok_poll":
+    if name == "syncdok_poll":
         return {"messages": poll(int(arguments.get("limit", 20)))}
-    if name == "synkdok_send":
+    if name == "syncdok_send":
         return send(str(arguments["body"]), arguments.get("replyTo"), arguments.get("kind", "chat"))
-    if name == "synkdok_ack":
+    if name == "syncdok_ack":
         return ack([str(item) for item in arguments.get("ids", [])])
-    if name == "synkdok_handoff":
+    if name == "syncdok_handoff":
         return handoff(
             str(arguments["question"]),
             [str(option) for option in arguments.get("options", [])],
             bool(arguments.get("secret", False)),
             int(arguments.get("ttlMinutes", 15)),
         )
-    if name == "synkdok_handoff_wait":
+    if name == "syncdok_handoff_wait":
         return handoff_wait(str(arguments["id"]), int(arguments.get("timeout", 20)))
     raise KeyError(name)
 
@@ -247,7 +247,7 @@ def serve() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok MCP server")
+    parser = argparse.ArgumentParser(description="SyncDok MCP server")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("mcp", help="run the MCP stdio server")
     sub.add_parser("poll")
@@ -259,7 +259,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command in (None, "mcp"):
         serve()

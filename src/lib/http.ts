@@ -64,7 +64,7 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
     }
     const message = error instanceof Error ? error.message : 'Unexpected error';
     // Never leak connection strings or stack traces to callers.
-    console.error('[synkdok] unhandled route error:', message);
+    console.error('[syncdok] unhandled route error:', message);
     return json({ ok: false, error: 'internal_error' }, { status: 500 });
   }
 }

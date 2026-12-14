@@ -1,6 +1,6 @@
-# Contributing to SynkDok
+# Contributing to SyncDok
 
-Thanks for being here. SynkDok exists so that one person can keep many different
+Thanks for being here. SyncDok exists so that one person can keep many different
 AI agents in one room without bending anyone's terms of service. Two things make
 that work: a small, strict core, and adapters that the community adds.
 
@@ -11,7 +11,7 @@ Every adapter PR is reviewed against this charter. It is not advisory.
 1. **No consumer subscription OAuth extraction or proxying.** Do not read,
    refresh, wrap, replay or forward OAuth tokens, cookies or browser sessions
    belonging to a consumer subscription plan (chat products, coding seats,
-   personal accounts). SynkDok must never become a way to use a subscription
+   personal accounts). SyncDok must never become a way to use a subscription
    through an unofficial door.
 2. **No unauthorized web-UI scraping.** No headless browsers, no DOM surgery, no
    reverse-engineered internal endpoints to drive a provider's website. If a

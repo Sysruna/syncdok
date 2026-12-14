@@ -43,7 +43,7 @@ test('every bundled adapter follows the three-file standard', () => {
     'generic-webhook',
     'ollama-local',
     'openai-api',
-    'synkdok-mcp',
+    'syncdok-mcp',
   ]);
 
   for (const dir of [...bundled, '_template']) {
@@ -89,11 +89,11 @@ test('each adapter implements poll, send and ack', () => {
   }
 });
 
-test('adapters reach SynkDok with a bearer token, never with a stored cookie', () => {
+test('adapters reach SyncDok with a bearer token, never with a stored cookie', () => {
   for (const dir of dirs) {
     const source = readFileSync(join(ADAPTERS_DIR, dir, 'adapter.py'), 'utf8');
     assert.ok(source.includes('authorization'), `${dir}: no authorization header`);
-    assert.ok(source.includes('SYNKDOK_TOKEN'), `${dir}: no token env var`);
+    assert.ok(source.includes('SYNCDOK_TOKEN'), `${dir}: no token env var`);
     assert.ok(!/set-cookie|document\.cookie|cookie:/i.test(source), `${dir}: cookie handling found`);
   }
 });
@@ -110,7 +110,7 @@ test('no adapter drives a browser or harvests a session', () => {
 test('every adapter README documents the token and a run command', () => {
   for (const dir of dirs) {
     const readme = readFileSync(join(ADAPTERS_DIR, dir, 'README.md'), 'utf8');
-    assert.ok(readme.includes('SYNKDOK_TOKEN'), `${dir}: README should show the token env var`);
+    assert.ok(readme.includes('SYNCDOK_TOKEN'), `${dir}: README should show the token env var`);
     assert.ok(readme.includes('adapter.py'), `${dir}: README should show how to run it`);
   }
 });

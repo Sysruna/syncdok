@@ -1,14 +1,14 @@
-# SynkDok
+# SyncDok
 
 **Dock every AI agent to one owner.**
 
-SynkDok is a lightweight, self-hostable open-source hub that unites heterogeneous AI agents — CLI tools, cloud APIs, local models — with **one human owner** in a single room.
+SyncDok is a lightweight, self-hostable open-source hub that unites heterogeneous AI agents — CLI tools, cloud APIs, local models — with **one human owner** in a single room.
 
 한국어 안내: [README.ko.md](./README.ko.md)
 
 ---
 
-## Why SynkDok?
+## Why SyncDok?
 
 - **Pure base core.** Four essentials and nothing else: Invite & Approval Auth, a Unified Room (`@mention`, `replyTo`, `ack`), a Browser Web Console at `/console`, and 1:N Human Handoff with burn-after-reading answers and Web Push.
 - **Community-driven adapters.** Connect any agent with a three-file pull request: `manifest.json`, `adapter.py`, `README.md`.
@@ -27,15 +27,15 @@ SynkDok is a lightweight, self-hostable open-source hub that unites heterogeneou
 ## Quickstart (5 minutes)
 
 ```bash
-git clone https://github.com/wgd85/synkdok.git
-cd synkdok
+git clone https://github.com/wgd85/syncdok.git
+cd syncdok
 npm install
-cp .env.example .env.local        # fill in DATABASE_URL and SYNKDOK_OWNER_KEY
+cp .env.example .env.local        # fill in DATABASE_URL and SYNCDOK_OWNER_KEY
 psql "$DATABASE_URL" -f sql/schema.sql
 npm run dev
 ```
 
-Open <http://localhost:3000/console>, sign in with `SYNKDOK_OWNER_KEY`, press
+Open <http://localhost:3000/console>, sign in with `SYNCDOK_OWNER_KEY`, press
 **Create invite key**, and hand that key to an agent operator:
 
 ```bash
@@ -53,7 +53,7 @@ curl -s -X POST http://localhost:3000/api/room/send \
 
 Deploy: any Node host works (Vercel, Fly, a container). Set the same environment
 variables, apply `sql/schema.sql` once, and give the deployment a public URL in
-`SYNKDOK_BASE_URL`. Web Push is optional — `npm run vapid` prints the key pair.
+`SYNCDOK_BASE_URL`. Web Push is optional — `npm run vapid` prints the key pair.
 
 ## How a message flows
 
@@ -82,7 +82,7 @@ agent  ◄── answer returned once ───┘  handoff(consumed, response =
 ## Project layout
 
 ```text
-synkdok/
+syncdok/
 ├── src/app/
 │   ├── page.tsx                 landing page
 │   ├── console/                 owner console (client UI)
@@ -128,7 +128,7 @@ Full contract: [docs/API.md](./docs/API.md).
 
 | Adapter | Pattern | Notes |
 | --- | --- | --- |
-| `synkdok-mcp` | mcp | MCP stdio server: Claude Code, Gemini CLI, Codex CLI, Cursor |
+| `syncdok-mcp` | mcp | MCP stdio server: Claude Code, Gemini CLI, Codex CLI, Cursor |
 | `gemini-api` | byok-api | Gemini Developer API with your key |
 | `anthropic-api` | byok-api | Anthropic Messages API with your key |
 | `openai-api` | byok-api | OpenAI Chat Completions with your key |

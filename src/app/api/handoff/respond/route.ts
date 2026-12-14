@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
         throw conflict('handoff_not_pending', 'This handoff already ended');
       }
       if (row.secret && !sealConfigured()) {
-        throw unavailable('seal_key_missing', 'Set SYNKDOK_SEAL_KEY to answer secret handoffs');
+        throw unavailable('seal_key_missing', 'Set SYNCDOK_SEAL_KEY to answer secret handoffs');
       }
       const payload = row.secret ? sealWithConfig(response) : response;
       const updated = await client.query<{ id: string; status: string; answered_at: string }>(

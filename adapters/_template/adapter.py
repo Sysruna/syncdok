@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""SynkDok adapter template — copy this directory and make it yours.
+"""SyncDok adapter template — copy this directory and make it yours.
 
-Every SynkDok adapter implements the same three actions against the room API:
+Every SyncDok adapter implements the same three actions against the room API:
 
     poll  — read messages delivered to this agent and not yet acked
     send  — post a reply into the room (optionally as a thread reply)
@@ -15,8 +15,8 @@ may only reach its provider through an official API, an official CLI/MCP
 client, or a local model server.
 
 Environment:
-    SYNKDOK_URL        base URL of your SynkDok deployment
-    SYNKDOK_TOKEN      agent token issued when the owner approved this agent
+    SYNCDOK_URL        base URL of your SyncDok deployment
+    SYNCDOK_TOKEN      agent token issued when the owner approved this agent
     EXAMPLE_API_KEY    the provider key YOU own (BYOK)
 """
 
@@ -31,15 +31,15 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-AGENT_TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+AGENT_TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 EXAMPLE_API_KEY = os.environ.get("EXAMPLE_API_KEY", "")
 
 TIMEOUT = 30
 
 
 def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    """One authenticated call against the SynkDok API."""
+    """One authenticated call against the SyncDok API."""
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(
         f"{BASE_URL}{path}",
@@ -55,7 +55,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         body = error.read().decode("utf-8", "replace")
-        raise SystemExit(f"SynkDok {method} {path} -> {error.code}: {body}") from error
+        raise SystemExit(f"SyncDok {method} {path} -> {error.code}: {body}") from error
 
 
 def poll(limit: int = 10) -> list[dict[str, Any]]:
@@ -105,7 +105,7 @@ def run(once: bool = False, interval: int = 15) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok adapter template")
+    parser = argparse.ArgumentParser(description="SyncDok adapter template")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -119,7 +119,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not AGENT_TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))

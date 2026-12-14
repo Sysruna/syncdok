@@ -1,8 +1,8 @@
 /**
- * Identities for SynkDok.
+ * Identities for SyncDok.
  *
  * Two kinds of principal share the same `agents` table:
- *   - `owner`  — the single human. Authenticated by SYNKDOK_OWNER_KEY
+ *   - `owner`  — the single human. Authenticated by SYNCDOK_OWNER_KEY
  *                (Authorization: Bearer …, or the console cookie).
  *   - `agent`  — an AI agent. Authenticated by its own `sd_agt_…` token,
  *                issued exactly once when the owner approves it.
@@ -49,7 +49,7 @@ export interface Principal {
 
 export const AGENT_TOKEN_PREFIX = 'sd_agt_';
 export const INVITE_KEY_PREFIX = 'sd_inv_';
-export const OWNER_COOKIE = 'synkdok_owner';
+export const OWNER_COOKIE = 'syncdok_owner';
 
 const TOKEN_BYTES = 32;
 const INVITE_BYTES = 24;

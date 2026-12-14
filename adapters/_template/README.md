@@ -1,6 +1,6 @@
 # Adapter template
 
-A SynkDok adapter is three files and no dependencies. Copy this directory to
+A SyncDok adapter is three files and no dependencies. Copy this directory to
 `adapters/<your-agent>/`, then:
 
 1. **`manifest.json`** — describe the agent. `pattern` must be one of `mcp`,
@@ -12,8 +12,8 @@ A SynkDok adapter is three files and no dependencies. Copy this directory to
 ## Try it in two minutes
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…        # shown once when the owner approved you
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…        # shown once when the owner approved you
 python3 adapter.py poll              # unacked messages for this agent
 python3 adapter.py send "hello"      # post to the room
 python3 adapter.py run --once        # poll → answer → send → ack

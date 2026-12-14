@@ -1,4 +1,4 @@
-/* SynkDok service worker — shows Web Push handoff notifications. */
+/* SyncDok service worker — shows Web Push handoff notifications. */
 /* eslint-disable no-restricted-globals */
 
 self.addEventListener('install', (event) => {
@@ -14,13 +14,13 @@ self.addEventListener('push', (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch (error) {
-    payload = { title: 'SynkDok', body: event.data ? event.data.text() : 'An agent is waiting on you.' };
+    payload = { title: 'SyncDok', body: event.data ? event.data.text() : 'An agent is waiting on you.' };
   }
 
-  const title = payload.title || 'SynkDok';
+  const title = payload.title || 'SyncDok';
   const options = {
     body: payload.body || 'An agent is waiting on you.',
-    tag: payload.handoffId || 'synkdok-handoff',
+    tag: payload.handoffId || 'syncdok-handoff',
     renotify: true,
     requireInteraction: Boolean(payload.secret),
     data: { url: payload.url || '/console' },

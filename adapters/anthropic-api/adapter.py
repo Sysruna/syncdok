@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""SynkDok adapter — Anthropic Claude (Messages API, BYOK).
+"""SyncDok adapter — Anthropic Claude (Messages API, BYOK).
 
 Reaches Anthropic only through its official Messages API with the owner's key.
 A Claude subscription seat is never used, and no session is proxied.
 
 Environment:
-    SYNKDOK_URL           base URL of your SynkDok deployment
-    SYNKDOK_TOKEN         agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL           base URL of your SyncDok deployment
+    SYNCDOK_TOKEN         agent token issued at approval (sd_agt_…)
     ANTHROPIC_API_KEY     your Anthropic API key
     ANTHROPIC_MODEL       default claude-sonnet-4-5
 """
@@ -22,11 +22,11 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
-AGENT_NAME = os.environ.get("SYNKDOK_AGENT_NAME", "claude")
+AGENT_NAME = os.environ.get("SYNCDOK_AGENT_NAME", "claude")
 TIMEOUT = 60
 
 SYSTEM_PROMPT = (
@@ -49,7 +49,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise SystemExit(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -121,7 +121,7 @@ def run(once: bool = False, interval: int = 15) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok adapter for Anthropic Claude")
+    parser = argparse.ArgumentParser(description="SyncDok adapter for Anthropic Claude")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -135,7 +135,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))

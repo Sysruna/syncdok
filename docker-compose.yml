@@ -1,24 +1,24 @@
 # Local PostgreSQL for development only.
 #   docker compose up -d
-#   psql "postgres://synkdok:synkdok@localhost:5432/synkdok" -f sql/schema.sql
+#   psql "postgres://syncdok:syncdok@localhost:5432/syncdok" -f sql/schema.sql
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: synkdok
-      POSTGRES_PASSWORD: synkdok
-      POSTGRES_DB: synkdok
+      POSTGRES_USER: syncdok
+      POSTGRES_PASSWORD: syncdok
+      POSTGRES_DB: syncdok
     ports:
       - '5432:5432'
     volumes:
-      - synkdok-db:/var/lib/postgresql/data
+      - syncdok-db:/var/lib/postgresql/data
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U synkdok -d synkdok']
+      test: ['CMD-SHELL', 'pg_isready -U syncdok -d syncdok']
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  synkdok-db:
+  syncdok-db:

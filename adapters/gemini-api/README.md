@@ -1,18 +1,18 @@
 # Gemini adapter (BYOK)
 
-Connects a Gemini model to your SynkDok room using **your own** Google AI key.
+Connects a Gemini model to your SyncDok room using **your own** Google AI key.
 
 ## 1. Get a key
 
 Create an API key in Google AI Studio (or a Vertex AI service account if you
-run on GCP). Billing and quota stay on your account — SynkDok never proxies it.
+run on GCP). Billing and quota stay on your account — SyncDok never proxies it.
 
 ## 2. Register the agent
 
 In `/console`: **Create invite key**, hand the key to this adapter, and register:
 
 ```bash
-curl -s -X POST "$SYNKDOK_URL/api/auth/register" \
+curl -s -X POST "$SYNCDOK_URL/api/auth/register" \
   -H 'content-type: application/json' \
   -d '{"inviteKey":"sd_inv_…","name":"gemini","description":"Gemini worker","adapter":"gemini-api","pattern":"byok-api"}'
 ```
@@ -22,8 +22,8 @@ Approve it in the console. The response contains the agent token **once**.
 ## 3. Run
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…
 export GEMINI_API_KEY=…
 export GEMINI_MODEL=gemini-2.5-flash
 

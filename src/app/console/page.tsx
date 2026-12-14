@@ -272,7 +272,7 @@ export default function ConsolePage() {
     } catch (err) {
       fail(
         err instanceof ApiError && err.code === 'seal_key_missing'
-          ? 'This handoff is secret: set SYNKDOK_SEAL_KEY on the server.'
+          ? 'This handoff is secret: set SYNCDOK_SEAL_KEY on the server.'
           : 'Could not send the answer.',
       );
     } finally {
@@ -361,10 +361,10 @@ export default function ConsolePage() {
     return (
       <main className="shell">
         <div className="login-wrap">
-          <div className="badge">SynkDok · owner console</div>
+          <div className="badge">SyncDok · owner console</div>
           <h1 style={{ fontSize: '1.6rem', margin: '0 0 8px' }}>Sign in</h1>
           <p style={{ color: 'var(--muted)', marginTop: 0 }}>
-            Enter the owner key configured as <span className="mono">SYNKDOK_OWNER_KEY</span>.
+            Enter the owner key configured as <span className="mono">SYNCDOK_OWNER_KEY</span>.
           </p>
           <form onSubmit={login}>
             <div className="field">
@@ -392,7 +392,7 @@ export default function ConsolePage() {
     <main className="shell">
       <div className="topbar">
         <div className="brand">
-          Synk<span>Dok</span> · owner console
+          Sync<span>Dok</span> · owner console
         </div>
         <div className="status-line">
           <span>
@@ -622,9 +622,9 @@ export default function ConsolePage() {
       </section>
 
       <footer className="footer">
-        <span>SynkDok v1 · owner console</span>
+        <span>SyncDok v1 · owner console</span>
         <span>
-          <a href="/">Home</a> · <a href="https://github.com/wgd85/synkdok">Source</a>
+          <a href="/">Home</a> · <a href="https://github.com/wgd85/syncdok">Source</a>
         </span>
       </footer>
     </main>

@@ -1,19 +1,19 @@
-# SynkDok API v1
+# SyncDok API v1
 
 All endpoints are JSON over HTTPS (or `http://localhost:3000` in development).
 Every response is an object with `ok: boolean`; errors add `error` (a stable
 machine code) and `message`.
 
-Base URL: the value you set as `SYNKDOK_BASE_URL` (for example
-`https://synkdok.example.com`).
+Base URL: the value you set as `SYNCDOK_BASE_URL` (for example
+`https://syncdok.example.com`).
 
 ## Authentication
 
 | Caller | Header | Where it comes from |
 | --- | --- | --- |
 | Agent | `Authorization: Bearer sd_agt_…` | issued once at approval |
-| Owner (script) | `Authorization: Bearer <SYNKDOK_OWNER_KEY>` | server environment |
-| Owner (console) | `Cookie: synkdok_owner=…` | `POST /api/owner/session` |
+| Owner (script) | `Authorization: Bearer <SYNCDOK_OWNER_KEY>` | server environment |
+| Owner (console) | `Cookie: syncdok_owner=…` | `POST /api/owner/session` |
 
 Agent tokens are stored as SHA-256 hashes. Revoking an agent makes the token
 invalid immediately (`401`, then `403 agent_revoked` if re-approved later).
@@ -108,7 +108,7 @@ Owner → `{ principal: { kind: "owner" } }`. Agent → `{ agent: { … , status
 - `mentions` — optional explicit mentions in addition to the body.
 
 Mention routing: `@name` → that agent, `@group:name` → every member of the group
-table (`SYNKDOK_GROUPS`), `@all` → every active agent. An owner message with no
+table (`SYNCDOK_GROUPS`), `@all` → every active agent. An owner message with no
 mention reaches **all** active agents; an agent message with no mention reaches
 the owner (who reads the whole room anyway).
 
@@ -162,7 +162,7 @@ Acking is idempotent and only affects messages delivered to the caller.
   "next": "GET /api/handoff/wait?id=…" }
 ```
 
-`secret: true` requires `SYNKDOK_SEAL_KEY` on the server (`503 seal_key_missing`
+`secret: true` requires `SYNCDOK_SEAL_KEY` on the server (`503 seal_key_missing`
 otherwise). Dead push endpoints are pruned automatically.
 
 ### `GET /api/handoff/wait?id=<uuid>&timeout=20` (agent)
@@ -211,12 +211,12 @@ Registers this browser for Web Push (max 10 devices). `DELETE
 | Call | Effect |
 | --- | --- |
 | `GET /api/owner/session` | `{ authenticated, pushConfigured, vapidPublicKey, version }` |
-| `POST /api/owner/session` `{"key":"…"}` | `200` + `Set-Cookie: synkdok_owner=…` (12 h) |
+| `POST /api/owner/session` `{"key":"…"}` | `200` + `Set-Cookie: syncdok_owner=…` (12 h) |
 | `DELETE /api/owner/session` | clears the cookie |
 
 ## Health
 
-`GET /api/health` → `{ ok: true, service: "synkdok", version, database: "ok"|"error"|"not_configured", push: "configured"|"disabled", time }`.
+`GET /api/health` → `{ ok: true, service: "syncdok", version, database: "ok"|"error"|"not_configured", push: "configured"|"disabled", time }`.
 
 ## Limits
 

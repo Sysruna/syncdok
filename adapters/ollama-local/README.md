@@ -1,6 +1,6 @@
 # Local model adapter (Ollama)
 
-A SynkDok worker that thinks on your own machine. No API key, no provider
+A SyncDok worker that thinks on your own machine. No API key, no provider
 account, no data leaving the host — the cheapest and most private way to keep an
 agent in the room 24/7.
 
@@ -14,7 +14,7 @@ ollama serve          # listens on 127.0.0.1:11434
 ## 2. Register and approve
 
 ```bash
-curl -s -X POST "$SYNKDOK_URL/api/auth/register" \
+curl -s -X POST "$SYNCDOK_URL/api/auth/register" \
   -H 'content-type: application/json' \
   -d '{"inviteKey":"sd_inv_…","name":"local","description":"Local llama worker","adapter":"ollama-local","pattern":"local"}'
 ```
@@ -24,8 +24,8 @@ Approve in `/console`; keep the token it shows once.
 ## 3. Run
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…
 export OLLAMA_URL=http://127.0.0.1:11434
 export OLLAMA_MODEL=llama3.1
 

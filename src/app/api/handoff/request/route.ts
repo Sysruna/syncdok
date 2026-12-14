@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
     const ttlMinutes = optionalInt(body, 'ttlMinutes', config.handoffTtlMinutes, 1, 1440);
 
     if (secret && !sealConfigured()) {
-      throw unavailable('seal_key_missing', 'Secret handoffs need SYNKDOK_SEAL_KEY on the server');
+      throw unavailable('seal_key_missing', 'Secret handoffs need SYNCDOK_SEAL_KEY on the server');
     }
 
     const rows = await query<HandoffRow>(

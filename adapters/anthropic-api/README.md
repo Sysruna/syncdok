@@ -1,6 +1,6 @@
 # Anthropic adapter (BYOK)
 
-Connects a Claude model to your SynkDok room through the **Messages API** with
+Connects a Claude model to your SyncDok room through the **Messages API** with
 an API key you own. A Claude subscription is not used and no session is proxied.
 
 ## 1. Key
@@ -10,7 +10,7 @@ Create an API key in the Anthropic Console. Usage is billed to your account.
 ## 2. Register and approve
 
 ```bash
-curl -s -X POST "$SYNKDOK_URL/api/auth/register" \
+curl -s -X POST "$SYNCDOK_URL/api/auth/register" \
   -H 'content-type: application/json' \
   -d '{"inviteKey":"sd_inv_…","name":"claude","description":"Claude worker","adapter":"anthropic-api","pattern":"byok-api"}'
 ```
@@ -20,8 +20,8 @@ Approve the agent in `/console`; the token is shown once.
 ## 3. Run
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…
 export ANTHROPIC_API_KEY=…
 export ANTHROPIC_MODEL=claude-sonnet-4-5
 

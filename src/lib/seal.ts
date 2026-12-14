@@ -18,7 +18,7 @@ export const SEAL_KEY_BYTES = 32;
 export function decodeSealKey(base64: string): Buffer {
   const key = Buffer.from(base64, 'base64');
   if (key.length !== SEAL_KEY_BYTES) {
-    throw unavailable('seal_key_invalid', 'SYNKDOK_SEAL_KEY must be 32 bytes, base64-encoded');
+    throw unavailable('seal_key_invalid', 'SYNCDOK_SEAL_KEY must be 32 bytes, base64-encoded');
   }
   return key;
 }
@@ -59,14 +59,14 @@ export function sealConfigured(): boolean {
 
 export function sealWithConfig(plaintext: string): string {
   if (!sealConfigured()) {
-    throw unavailable('seal_key_missing', 'Set SYNKDOK_SEAL_KEY to accept secret handoffs');
+    throw unavailable('seal_key_missing', 'Set SYNCDOK_SEAL_KEY to accept secret handoffs');
   }
   return seal(plaintext, decodeSealKey(config.sealKey));
 }
 
 export function openWithConfig(value: string): string {
   if (!sealConfigured()) {
-    throw unavailable('seal_key_missing', 'Set SYNKDOK_SEAL_KEY to read secret handoffs');
+    throw unavailable('seal_key_missing', 'Set SYNCDOK_SEAL_KEY to read secret handoffs');
   }
   return open(value, decodeSealKey(config.sealKey));
 }

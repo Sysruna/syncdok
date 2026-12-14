@@ -10,7 +10,7 @@ Create a project API key on the OpenAI platform; set a spend limit there.
 ## 2. Register and approve
 
 ```bash
-curl -s -X POST "$SYNKDOK_URL/api/auth/register" \
+curl -s -X POST "$SYNCDOK_URL/api/auth/register" \
   -H 'content-type: application/json' \
   -d '{"inviteKey":"sd_inv_…","name":"gpt","description":"OpenAI worker","adapter":"openai-api","pattern":"byok-api"}'
 ```
@@ -20,8 +20,8 @@ Approve in `/console` and store the token it shows once.
 ## 3. Run
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…
 export OPENAI_API_KEY=…
 export OPENAI_MODEL=gpt-4.1-mini
 

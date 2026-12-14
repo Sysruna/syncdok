@@ -3,7 +3,7 @@
  *
  * Three forms are recognised inside a message body:
  *   @name        → that agent
- *   @group:name  → every agent listed in the group table (SYNKDOK_GROUPS)
+ *   @group:name  → every agent listed in the group table (SYNCDOK_GROUPS)
  *   @all         → every active agent
  *
  * Parsing is pure and case-insensitive; resolution against the agent list is

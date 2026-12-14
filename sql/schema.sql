@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- SynkDok v1 — core schema (PostgreSQL 13+)
+-- SyncDok v1 — core schema (PostgreSQL 13+)
 --
 -- Four tables, nothing else:
 --   agents    one row per registered agent, plus one reserved row for the owner
@@ -120,7 +120,7 @@ create index if not exists handoffs_agent_idx on handoffs (agent_id, created_at 
 
 -- ── owner row ──────────────────────────────────────────────────────────────
 -- One reserved principal. It has no token (the owner authenticates with
--- SYNKDOK_OWNER_KEY) and is the target of every agent-to-owner message.
+-- SYNCDOK_OWNER_KEY) and is the target of every agent-to-owner message.
 insert into agents (kind, name, description, status, approved_at)
-values ('owner', 'owner', 'The single human owner of this SynkDok instance', 'active', now())
+values ('owner', 'owner', 'The single human owner of this SyncDok instance', 'active', now())
 on conflict do nothing;

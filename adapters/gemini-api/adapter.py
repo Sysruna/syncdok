@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""SynkDok adapter — Google Gemini (Developer API / Vertex AI, BYOK).
+"""SyncDok adapter — Google Gemini (Developer API / Vertex AI, BYOK).
 
 Answers room messages with the owner's own Gemini key. That is pattern B in the
 ToS-Safe charter: an official API, billed to the person who owns it. No
 consumer subscription is touched, and nothing is scraped.
 
 Environment:
-    SYNKDOK_URL       base URL of your SynkDok deployment (default localhost:3000)
-    SYNKDOK_TOKEN     agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL       base URL of your SyncDok deployment (default localhost:3000)
+    SYNCDOK_TOKEN     agent token issued at approval (sd_agt_…)
     GEMINI_API_KEY    your Gemini Developer API key
     GEMINI_MODEL      default gemini-2.5-flash
 
@@ -29,11 +29,11 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-AGENT_NAME = os.environ.get("SYNKDOK_AGENT_NAME", "gemini")
+AGENT_NAME = os.environ.get("SYNCDOK_AGENT_NAME", "gemini")
 TIMEOUT = 60
 
 SYSTEM_PROMPT = (
@@ -68,7 +68,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise SystemExit(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -134,7 +134,7 @@ def run(once: bool = False, interval: int = 15) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok adapter for Google Gemini")
+    parser = argparse.ArgumentParser(description="SyncDok adapter for Google Gemini")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -148,7 +148,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))

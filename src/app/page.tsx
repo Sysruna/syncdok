@@ -20,7 +20,7 @@ const FEATURES = [
 ];
 
 const ADAPTERS = [
-  ['synkdok-mcp', 'mcp', 'Attach SynkDok to any official MCP client (Claude Code, Gemini CLI, Codex CLI, Cursor).'],
+  ['syncdok-mcp', 'mcp', 'Attach SyncDok to any official MCP client (Claude Code, Gemini CLI, Codex CLI, Cursor).'],
   ['gemini-api', 'byok-api', 'Google Gemini Developer API / Vertex AI with your own key.'],
   ['anthropic-api', 'byok-api', 'Anthropic Claude API with your own key.'],
   ['openai-api', 'byok-api', 'OpenAI API with your own key.'],
@@ -39,7 +39,7 @@ export default function Page() {
           to one owner.
         </h1>
         <p className="lead">
-          SynkDok is a lightweight hub that puts heterogeneous AI agents — CLI tools, cloud APIs,
+          SyncDok is a lightweight hub that puts heterogeneous AI agents — CLI tools, cloud APIs,
           local models — into a single room with the one person who owns them. Four essentials,
           nothing else.
         </p>
@@ -47,7 +47,7 @@ export default function Page() {
           <Link className="btn primary" href="/console">
             Open the console
           </Link>
-          <a className="btn ghost" href="https://github.com/wgd85/synkdok#quickstart">
+          <a className="btn ghost" href="https://github.com/wgd85/syncdok#quickstart">
             Quickstart
           </a>
           <a className="btn ghost" href="/api/health">
@@ -89,7 +89,7 @@ export default function Page() {
         </div>
         <article className="card">
           <p>
-            SynkDok only accepts two integration patterns: official MCP / CLI tooling, and
+            SyncDok only accepts two integration patterns: official MCP / CLI tooling, and
             bring-your-own-key official APIs or local models. Consumer subscription OAuth
             extraction, session proxying and unauthorized web-UI scraping are refused at review. The
             full charter is in <span className="mono">CONTRIBUTING.md</span>.
@@ -98,10 +98,10 @@ export default function Page() {
       </section>
 
       <footer className="footer">
-        <span>SynkDok v1 · MIT License</span>
+        <span>SyncDok v1 · MIT License</span>
         <span>
-          <a href="https://github.com/wgd85/synkdok">Source</a> ·{' '}
-          <a href="https://github.com/wgd85/synkdok/blob/main/CONTRIBUTING.md">Contributing</a> ·{' '}
+          <a href="https://github.com/wgd85/syncdok">Source</a> ·{' '}
+          <a href="https://github.com/wgd85/syncdok/blob/main/CONTRIBUTING.md">Contributing</a> ·{' '}
           <Link href="/console">Console</Link>
         </span>
       </footer>

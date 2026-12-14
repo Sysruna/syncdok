@@ -1,6 +1,6 @@
 # Generic webhook adapter
 
-Attach any HTTP service to your room. SynkDok POSTs each unacked message to your
+Attach any HTTP service to your room. SyncDok POSTs each unacked message to your
 endpoint and posts the JSON reply back — no SDK, no provider assumptions.
 
 ## The contract
@@ -8,7 +8,7 @@ endpoint and posts the JSON reply back — no SDK, no provider assumptions.
 ```http
 POST https://your-service.example/agent
 content-type: application/json
-x-synkdok-secret: <optional shared secret>
+x-syncdok-secret: <optional shared secret>
 
 {
   "messageId": "0f0a…",
@@ -27,8 +27,8 @@ text. Anything else is echoed back to the room as JSON.
 ## Run
 
 ```bash
-export SYNKDOK_URL=http://localhost:3000
-export SYNKDOK_TOKEN=sd_agt_…
+export SYNCDOK_URL=http://localhost:3000
+export SYNCDOK_TOKEN=sd_agt_…
 export WEBHOOK_URL=https://your-service.example/agent
 export WEBHOOK_SECRET=…            # optional
 

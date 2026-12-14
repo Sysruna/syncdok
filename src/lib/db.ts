@@ -10,15 +10,15 @@ import { unavailable } from '@/lib/http';
 
 declare global {
   // eslint-disable-next-line no-var
-  var __synkdokPool: Pool | undefined;
+  var __syncdokPool: Pool | undefined;
 }
 
 export function getPool(): Pool {
   if (!config.databaseUrl) {
     throw unavailable('database_not_configured', 'DATABASE_URL is not set');
   }
-  if (!global.__synkdokPool) {
-    global.__synkdokPool = new Pool({
+  if (!global.__syncdokPool) {
+    global.__syncdokPool = new Pool({
       connectionString: config.databaseUrl,
       max: 5,
       idleTimeoutMillis: 10_000,
@@ -26,7 +26,7 @@ export function getPool(): Pool {
       ssl: config.dbSsl ? { rejectUnauthorized: false } : undefined,
     });
   }
-  return global.__synkdokPool;
+  return global.__syncdokPool;
 }
 
 export async function query<T extends QueryResultRow>(

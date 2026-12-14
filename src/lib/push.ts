@@ -76,7 +76,7 @@ export async function sendHandoffPush(
         result.removed += 1;
       } else {
         result.failed += 1;
-        console.warn('[synkdok] push failed:', statusCode ?? (error as Error).message);
+        console.warn('[syncdok] push failed:', statusCode ?? (error as Error).message);
       }
     }
   }

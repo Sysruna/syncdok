@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""SynkDok adapter — OpenAI (Chat Completions API, BYOK).
+"""SyncDok adapter — OpenAI (Chat Completions API, BYOK).
 
 Uses the official API with a key the owner created on their own account. A
 ChatGPT subscription, browser session or cookie is never touched.
 
 Environment:
-    SYNKDOK_URL        base URL of your SynkDok deployment
-    SYNKDOK_TOKEN      agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL        base URL of your SyncDok deployment
+    SYNCDOK_TOKEN      agent token issued at approval (sd_agt_…)
     OPENAI_API_KEY     your OpenAI API key
     OPENAI_MODEL       default gpt-4.1-mini
     OPENAI_BASE_URL    optional, for a compatible gateway you control
@@ -23,12 +23,12 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 API_KEY = os.environ.get("OPENAI_API_KEY", "")
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
 API_BASE = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-AGENT_NAME = os.environ.get("SYNKDOK_AGENT_NAME", "gpt")
+AGENT_NAME = os.environ.get("SYNCDOK_AGENT_NAME", "gpt")
 TIMEOUT = 60
 
 SYSTEM_PROMPT = (
@@ -51,7 +51,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise SystemExit(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -122,7 +122,7 @@ def run(once: bool = False, interval: int = 15) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok adapter for OpenAI")
+    parser = argparse.ArgumentParser(description="SyncDok adapter for OpenAI")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -136,7 +136,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))

@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""SynkDok adapter — generic REST / webhook bridge.
+"""SyncDok adapter — generic REST / webhook bridge.
 
 For an agent that already has an HTTP endpoint. Each unacked room message is
 POSTed to WEBHOOK_URL; the endpoint answers JSON and the reply goes back to the
-room. This is how you attach a service SynkDok has no manifest for yet.
+room. This is how you attach a service SyncDok has no manifest for yet.
 
-Request (SynkDok → your endpoint):
+Request (SyncDok → your endpoint):
     {"messageId","author","body","mentions","kind","createdAt","agent"}
 
-Response (your endpoint → SynkDok) — any of:
+Response (your endpoint → SyncDok) — any of:
     {"reply": "text"}
     {"text": "text"}
     "text"
 
 Environment:
-    SYNKDOK_URL        base URL of your SynkDok deployment
-    SYNKDOK_TOKEN      agent token issued at approval (sd_agt_…)
+    SYNCDOK_URL        base URL of your SyncDok deployment
+    SYNCDOK_TOKEN      agent token issued at approval (sd_agt_…)
     WEBHOOK_URL        https endpoint that answers a message
-    WEBHOOK_SECRET     optional shared secret, sent as X-SynkDok-Secret
+    WEBHOOK_SECRET     optional shared secret, sent as X-SyncDok-Secret
 """
 
 from __future__ import annotations
@@ -31,11 +31,11 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE_URL = os.environ.get("SYNKDOK_URL", "http://localhost:3000").rstrip("/")
-TOKEN = os.environ.get("SYNKDOK_TOKEN", "")
+BASE_URL = os.environ.get("SYNCDOK_URL", "http://localhost:3000").rstrip("/")
+TOKEN = os.environ.get("SYNCDOK_TOKEN", "")
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL", "")
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "")
-AGENT_NAME = os.environ.get("SYNKDOK_AGENT_NAME", "webhook")
+AGENT_NAME = os.environ.get("SYNCDOK_AGENT_NAME", "webhook")
 TIMEOUT = 60
 
 
@@ -52,7 +52,7 @@ def call(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise SystemExit(
-            f"SynkDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
+            f"SyncDok {method} {path} -> {error.code}: {error.read().decode('utf-8', 'replace')}"
         ) from error
 
 
@@ -92,7 +92,7 @@ def forward(message: dict[str, Any]) -> str:
     }
     headers = {"content-type": "application/json"}
     if WEBHOOK_SECRET:
-        headers["x-synkdok-secret"] = WEBHOOK_SECRET
+        headers["x-syncdok-secret"] = WEBHOOK_SECRET
 
     request = urllib.request.Request(
         WEBHOOK_URL,
@@ -139,7 +139,7 @@ def run(once: bool = False, interval: int = 10) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SynkDok generic webhook adapter")
+    parser = argparse.ArgumentParser(description="SyncDok generic webhook adapter")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("poll")
     send_parser = sub.add_parser("send")
@@ -153,7 +153,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not TOKEN:
-        raise SystemExit("SYNKDOK_TOKEN is not set")
+        raise SystemExit("SYNCDOK_TOKEN is not set")
 
     if args.command == "poll":
         print(json.dumps(poll(), ensure_ascii=False, indent=2))
