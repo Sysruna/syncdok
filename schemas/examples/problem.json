@@ -4,5 +4,6 @@
   "status": 403,
   "detail": "Consumer session extraction is not an accepted adapter pattern.",
   "retryable": false,
-  "trace_id": "01JF9Z8A3K7M2Q"
+  "trace_id": "01JF9Z8A3K7M2Q",
+  "tos_tier": 0
 }

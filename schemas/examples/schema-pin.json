@@ -1,0 +1,7 @@
+{
+  "schema_version": "2.0",
+  "schema_urn": "urn:x-sysruna:schema:syncdok/pulse@2.0.0",
+  "digest": "sha256:d5ddb7153169e757c83bcc213992c9ba6288bfed87e3e907051c6f170b56b593",
+  "pinned_url": "https://schemas.sysruna.com/syncdok/2.0/pulse.schema.json",
+  "canonicalization": "rfc8785-jcs"
+}

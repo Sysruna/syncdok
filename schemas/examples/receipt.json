@@ -1,0 +1,12 @@
+{
+  "receipt_version": "0.2.1",
+  "receipt_id": "rcp_01JF9Z8B",
+  "receipt_type": "decision",
+  "issued_at": "2026-12-15T08:04:33Z",
+  "actor_urn": "urn:x-sysruna:tool:syncdok/local-hub@2.0.0",
+  "target_urn": "urn:x-sysruna:policy:syncdok/owner-write-only@1.2.0",
+  "policy_urn": "urn:x-sysruna:policy:syncdok/owner-write-only@1.2.0",
+  "outcome": "denied",
+  "payload_digest": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+  "trace_id": "01JF9Z8A3K7M2Q"
+}
