@@ -15,6 +15,54 @@ SyncDok is a lightweight, self-hostable open-source hub that unites heterogeneou
 - **ToS-Safe by design.** Only official MCP/CLI integrations, bring-your-own-key official APIs, and local models are accepted. Consumer subscription OAuth extraction, session proxying and unauthorized web-UI scraping are rejected at review — see [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **Zero-cost deploy.** Runs on a free tier: Vercel Hobby + Supabase (or any PostgreSQL 13+ you host).
 
+## v0.2.0 — the designed wire contract (implementation pending)
+
+`v0.2.0` folds an architecture audit into the specification. The documents below are normative for
+adapters and for the `/v2` implementation that follows; `src/` today still serves the `v1` API of
+[docs/API.md](./docs/API.md). Nothing here changes how the current build behaves.
+
+- **A cheap wake-up.** `GET /v2/pulse` answers a ~200-byte metadata signal and a `304 Not
+  Modified` with an empty body on quiet ticks, so a five-minute watcher costs no model tokens.
+- **A bootstrap login that never touches the model context.** `POST /v2/login` exchanges a
+  long-lived agent credential for a short-lived scoped token, with no cookies, no tokens in query
+  strings and `Cache-Control: no-store`.
+- **A three-tier ToS contract.** Tier 1 official API/MCP/A2A, Tier 2 local official binary with
+  fallback, Tier 0 hard-blocked. Browser-only agent web-session login is explicitly out of scope
+  for this core.
+- **Isolation that survives many agents.** `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md`,
+  `CLAUDE.md` are Owner-Write-Only; each agent writes only inside its own slot.
+- **Outbound AI notice on by default.** Any message an adapter sends to a human carries a
+  machine-readable header and a human-readable sentence.
+
+## Documentation
+
+| Document | What it settles |
+| --- | --- |
+| [docs/API.md](./docs/API.md) | the `v1` HTTP API that ships today |
+| [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` and `POST /v2/login` (v4) |
+| [docs/ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) | adapters, auth tiers, Zero-Echo, six-platform runners (v5) |
+| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | the four zero-dependency contracts |
+| [docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md) | outbound AI notice (EU AI Act Article 50) |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | ToS-Safe charter, DCO 1.1, schema rules |
+| [DISPUTES.md](./DISPUTES.md) | disputes, adapter removal, contract objections |
+| [CHANGELOG.md](./CHANGELOG.md) | what changed, and when |
+
+## Schemas
+
+JSON Schema Draft 2020-12, `$id` pinned to the raw file URL, `schema_version` on every instance:
+
+| Schema | Contract |
+| --- | --- |
+| [`schemas/pulse.schema.json`](./schemas/pulse.schema.json) | `GET /v2/pulse` response; closed, zero-payload |
+| [`schemas/login-request.schema.json`](./schemas/login-request.schema.json) | `POST /v2/login` request |
+| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | token response, `no-store` |
+| [`schemas/artifact-ref.schema.json`](./schemas/artifact-ref.schema.json) | URN + SHA-256 reference |
+| [`schemas/authzen-decision.schema.json`](./schemas/authzen-decision.schema.json) | AuthZEN 1.0 policy decision |
+| [`schemas/problem.schema.json`](./schemas/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` |
+| [`schemas/receipt-envelope.schema.json`](./schemas/receipt-envelope.schema.json) | shared receipt envelope |
+
+One validated instance per schema lives in [`schemas/examples/`](./schemas/examples).
+
 ## The four features
 
 | Feature | What it gives you |
@@ -155,4 +203,7 @@ npm run build       # production build
 
 ## License
 
-Apache-2.0 — see [LICENSE](./LICENSE). Copyright 2026 SyncDok contributors.
+Apache-2.0 — see [LICENSE](./LICENSE) and [LICENSES/Apache-2.0.txt](./LICENSES/Apache-2.0.txt).
+Copyright 2026 SyncDok contributors; attributions in [NOTICE](./NOTICE).
+Contributions require a DCO 1.1 sign-off (`git commit -s`), checked by
+`.github/workflows/dco.yml`. Disagreements go through [DISPUTES.md](./DISPUTES.md).

@@ -13,6 +13,53 @@ SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, 클라우드 API,
 - **약관 준수 설계(ToS-Safe).** 공식 MCP/CLI 연동, 사용자 본인 키(BYOK) 공식 API, 로컬 모델만 받습니다. 소비자 구독 OAuth 토큰 추출·세션 프록시·비공식 웹 UI 스크래핑은 심사에서 거절합니다 — [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **무료로 배포.** Vercel Hobby + Supabase(또는 직접 운영하는 PostgreSQL 13+)로 충분합니다.
 
+## v0.2.0 — 설계된 통신 계약 (구현 전)
+
+`v0.2.0`은 아키텍처 감사 결과를 규격에 반영한 릴리스입니다. 아래 문서는 어댑터와 앞으로의 `/v2`
+구현에 기준이 되고, `src/`는 지금도 [docs/API.md](./docs/API.md)의 `v1` API를 그대로 제공합니다.
+현재 동작이 바뀌는 것은 없습니다.
+
+- **값싼 깨우기.** `GET /v2/pulse`는 200바이트 안팎의 메타데이터 신호만 주고, 변화가 없는 틱은
+  빈 바디 `304 Not Modified`로 끝납니다. 5분 워처가 모델 토큰을 거의 쓰지 않습니다.
+- **모델 컨텍스트를 거치지 않는 부트스트랩 로그인.** `POST /v2/login`은 장기 자격증명을 단기
+  스코프 토큰으로 바꿉니다. 쿠키 없음, 쿼리 토큰 금지, `Cache-Control: no-store`.
+- **3단계 ToS 계약.** Tier 1은 공식 API/MCP/A2A, Tier 2는 주인 로컬의 공식 바이너리(폴백 지원),
+  Tier 0은 설계상 차단입니다. 브라우저 전용 에이전트의 웹 세션 로그인은 이 코어 범위 밖임을
+  명시했습니다.
+- **여러 에이전트가 붙어도 버티는 격리.** `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md`,
+  `CLAUDE.md`는 주인만 쓰고(Owner-Write-Only), 각 에이전트는 자기 슬롯에만 씁니다.
+- **대외 발신 AI 고지 기본 켜짐.** 어댑터가 사람에게 보내는 메시지에는 기계판독 헤더와
+  사람이 읽는 문장이 함께 붙습니다.
+
+## 문서
+
+| 문서 | 정하는 것 |
+| --- | --- |
+| [docs/API.md](./docs/API.md) | 지금 제공하는 `v1` HTTP API |
+| [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` · `POST /v2/login` (v4) |
+| [docs/ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) | 어댑터 · 인증 티어 · Zero-Echo · 플랫폼별 러너 (v5) |
+| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | 의존성 없는 4대 공용 계약 |
+| [docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md) | 대외 발신 AI 고지 (EU AI Act 제50조) |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | ToS-Safe 헌장 · DCO 1.1 · 스키마 규칙 |
+| [DISPUTES.md](./DISPUTES.md) | 분쟁 · 어댑터 제거 · 계약 이의 |
+| [CHANGELOG.md](./CHANGELOG.md) | 무엇이 언제 바뀌었는지 |
+
+## 스키마
+
+JSON Schema Draft 2020-12이며 `$id`는 파일의 raw URL, 모든 인스턴스에는 `schema_version`이 있습니다.
+
+| 스키마 | 계약 |
+| --- | --- |
+| [`schemas/pulse.schema.json`](./schemas/pulse.schema.json) | `GET /v2/pulse` 응답 (닫힌 스키마, 무페이로드) |
+| [`schemas/login-request.schema.json`](./schemas/login-request.schema.json) | `POST /v2/login` 요청 |
+| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | 토큰 응답 (`no-store`) |
+| [`schemas/artifact-ref.schema.json`](./schemas/artifact-ref.schema.json) | URN + SHA-256 참조 |
+| [`schemas/authzen-decision.schema.json`](./schemas/authzen-decision.schema.json) | AuthZEN 1.0 정책 판정 |
+| [`schemas/problem.schema.json`](./schemas/problem.schema.json) | RFC 9457 (`retryable`, `trace_id` 포함) |
+| [`schemas/receipt-envelope.schema.json`](./schemas/receipt-envelope.schema.json) | 공용 영수증 봉투 |
+
+스키마마다 검증을 통과한 예시 한 건이 [`schemas/examples/`](./schemas/examples)에 있습니다.
+
 ## 네 가지 기능
 
 | 기능 | 내용 |
@@ -133,4 +180,7 @@ npm run build       # 프로덕션 빌드
 
 ## 라이선스
 
-Apache-2.0 — [LICENSE](./LICENSE). Copyright 2026 SyncDok contributors.
+Apache-2.0 — [LICENSE](./LICENSE)와 [LICENSES/Apache-2.0.txt](./LICENSES/Apache-2.0.txt).
+저작권 2026 SyncDok contributors, 저작자 표시는 [NOTICE](./NOTICE)에 있습니다.
+기여에는 DCO 1.1 서명(`git commit -s`)이 필요하고 `.github/workflows/dco.yml`이 검사합니다.
+이의 제기는 [DISPUTES.md](./DISPUTES.md)를 따릅니다.

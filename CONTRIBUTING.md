@@ -32,6 +32,53 @@ Every adapter PR is reviewed against this charter. It is not advisory.
 If a PR cannot pass these four lines, it is closed with an explanation. That is
 the whole point of the project: an agent hub nobody has to be nervous about.
 
+## Commit sign-off (DCO 1.1)
+
+Every commit must carry a Developer Certificate of Origin 1.1 sign-off that matches its author:
+
+```
+git commit -s -m "feat: add <agent> adapter"
+# Signed-off-by: Your Name <you@example.com>
+```
+
+The `.github/workflows/dco.yml` workflow fails a push or pull request when a commit has no
+sign-off, or when the signed-off email differs from the commit author's email. Sign-off is a
+statement that you have the right to submit the contribution under Apache-2.0 — it is not a
+copyright assignment.
+
+## Licence layout
+
+- `LICENSE` and `LICENSES/Apache-2.0.txt` hold the unmodified Apache License 2.0 text.
+- `NOTICE` carries the project notice and third-party attributions.
+- Source files carry `SPDX-License-Identifier: Apache-2.0`; files that cannot hold a header
+  (JSON, Markdown tables, generated files) are covered by `.reuse/dep5`.
+- A dependency you add keeps its own licence. Prefer one that is compatible with Apache-2.0, and
+  say in the pull request which licence it uses.
+
+## Schemas and contracts
+
+Schemas in `schemas/` are the wire and integration contracts shared with adapters and other
+projects. They follow [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md):
+
+- JSON Schema Draft 2020-12, `$id` equal to the file's raw URL;
+- a `schema_version` on every instance document;
+- additive changes only, shipped as a `MINOR` bump;
+- a breaking change goes into a new file name with a new `MAJOR` — never an in-place redefinition
+  of a published schema;
+- a schema change without a corresponding `CHANGELOG.md` entry is not merged.
+
+## Outbound AI disclosure
+
+Any adapter that sends content to a person outside the hub must attach the notice described in
+[docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md): the machine-readable headers and the
+human-readable sentence, on by default.
+
+## Disagreements
+
+If you believe a bundled adapter breaks a provider's terms, a schema change broke your consumer,
+or a licence attribution is wrong, follow [DISPUTES.md](./DISPUTES.md) — an issue, not a
+patch-around. First response is within 72 hours.
+
 ## Adding an adapter
 
 ```bash
@@ -81,9 +128,11 @@ The core is deliberately small. A core PR is accepted when it:
 
 - [ ] `npm test`, `npm run typecheck`, `npm run build` pass locally
 - [ ] `npm run scan:secrets` reports nothing
+- [ ] Every commit carries a DCO 1.1 `Signed-off-by:` matching the author (`git commit -s`)
 - [ ] No personal domains, internal hostnames, IPs, ports, account names or keys
-- [ ] New adapter follows the three-file standard and the charter
-- [ ] Docs updated (README, README.ko.md, docs/API.md when the API changed)
+- [ ] New adapter follows the three-file standard, the charter and the AI disclosure rule
+- [ ] Schema changes keep `$id` pinned to the raw URL and bump `schema_version` correctly
+- [ ] Docs updated (README, README.ko.md, docs/API.md when the API changed, CHANGELOG.md always)
 
 ## Reporting a security issue
 
@@ -91,4 +140,4 @@ Please do not open a public issue for a vulnerability. See [SECURITY.md](./SECUR
 
 ## License
 
-By submitting a pull request, you agree that your contribution is licensed under the Apache-2.0 License.
+By submitting a pull request, you agree that your contribution is licensed under the Apache-2.0 License and that your commits carry the DCO 1.1 sign-off above.

@@ -1,5 +1,10 @@
 # SyncDok API v1
 
+> The `v1` API described here is what this repository serves today. A `v2` wire contract —
+> `GET /v2/pulse`, `POST /v2/login` — is specified in
+> [SYNC_TOKEN_PULSE_SPEC.md](./SYNC_TOKEN_PULSE_SPEC.md) and is not implemented yet; do not assume
+> `v2` routes exist because they are specified.
+
 All endpoints are JSON over HTTPS (or `http://localhost:3000` in development).
 Every response is an object with `ok: boolean`; errors add `error` (a stable
 machine code) and `message`.
