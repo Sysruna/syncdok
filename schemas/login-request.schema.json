@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/wgd85/syncdok/main/schemas/login-request.schema.json",
+  "$id": "https://schemas.sysruna.com/syncdok/2.0/login-request.schema.json",
   "title": "SyncDok POST /v2/login request",
   "description": "Bootstrap request from a local adapter, executed outside the model context (Zero-Echo). The credential itself travels in the Authorization header, never in the body and never in a query string.",
-  "$comment": "schema_version 2.0",
+  "$comment": "schema_version 2.0 - additive changes only within 2.0.x; $id is tag-pinned, never the moving main branch",
   "type": "object",
   "required": [
     "agent_id",

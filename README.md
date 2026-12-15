@@ -15,6 +15,14 @@ SyncDok is a lightweight, self-hostable open-source hub that unites heterogeneou
 - **ToS-Safe by design.** Only official MCP/CLI integrations, bring-your-own-key official APIs, and local models are accepted. Consumer subscription OAuth extraction, session proxying and unauthorized web-UI scraping are rejected at review — see [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **Zero-cost deploy.** Runs on a free tier: Vercel Hobby + Supabase (or any PostgreSQL 13+ you host).
 
+## v0.2.2 — the contract set closed
+
+`v0.2.2` is another contract-and-schema pass with no runtime change. The shared contracts are the
+ published `0.2.2` bytes, `POST /v2/claim` now has a contract (`schemas/claim.schema.json`, shared
+with `fromfive`) instead of being described as a later revision, `token_type` is `DPoP` whenever
+`dpop_bound` is `true` (`if`/`then`, no longer `const: "Bearer"`), the login schemas carry a
+tag-pinned `$id`, and `.github/workflows/contracts.yml` re-hashes every locked file on each push.
+
 ## v0.2.1 — shared contracts at one path (hotfix)
 
 `v0.2.1` is a contract-only hotfix on top of `v0.2.0`: no runtime code changed. The five shared
@@ -50,7 +58,7 @@ adapters and for the `/v2` implementation that follows; `src/` today still serve
 | [docs/API.md](./docs/API.md) | the `v1` HTTP API that ships today |
 | [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` and `POST /v2/login` (v4) |
 | [docs/ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) | adapters, auth tiers, Zero-Echo, six-platform runners (v5) |
-| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | the five zero-dependency contracts (`0.2.1`) |
+| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | the five zero-dependency contracts (`0.2.2`) |
 | [docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md) | outbound AI notice (EU AI Act Article 50) |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | ToS-Safe charter, DCO 1.1, schema rules |
 | [DISPUTES.md](./DISPUTES.md) | disputes, adapter removal, contract objections |
@@ -59,9 +67,11 @@ adapters and for the `/v2` implementation that follows; `src/` today still serve
 ## Schemas
 
 JSON Schema Draft 2020-12. The five shared contracts live in
-[`schemas/contracts/`](./schemas/contracts) at the `0.2.1` revision and are pinned together by
+[`schemas/contracts/`](./schemas/contracts) at the `0.2.2` revision and are pinned together by
 [`contracts.lock.json`](./schemas/contracts/contracts.lock.json) (`sha256` + `bytes` + `$id` per
-file); SyncDok's own wire schemas stay in [`schemas/`](./schemas).
+file); SyncDok's own wire schemas stay in [`schemas/`](./schemas), and the two shared ones
+(`pulse`, `claim`) are pinned under the lock's `wire_schemas`. Every locked file is verified by
+[`scripts/verify-contracts.py`](./scripts/verify-contracts.py) in CI.
 
 | Schema | Contract |
 | --- | --- |
@@ -71,8 +81,9 @@ file); SyncDok's own wire schemas stay in [`schemas/`](./schemas).
 | [`schemas/contracts/problem.schema.json`](./schemas/contracts/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` |
 | [`schemas/contracts/receipt.schema.json`](./schemas/contracts/receipt.schema.json) | unified receipt envelope |
 | [`schemas/pulse.schema.json`](./schemas/pulse.schema.json) | `GET /v2/pulse` response; closed, zero-payload; byte-identical with `fromfive` |
+| [`schemas/claim.schema.json`](./schemas/claim.schema.json) | `POST /v2/claim` lease request/response; byte-identical with `fromfive` |
 | [`schemas/login-request.schema.json`](./schemas/login-request.schema.json) | `POST /v2/login` request |
-| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | token response, `no-store` |
+| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | token response, `no-store`; `token_type` `Bearer`/`DPoP` bound to `dpop_bound` |
 
 One validated instance per schema lives in [`schemas/examples/`](./schemas/examples).
 

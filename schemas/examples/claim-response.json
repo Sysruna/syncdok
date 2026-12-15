@@ -1,0 +1,8 @@
+{
+  "schema_version": "2.0",
+  "status": "acquired",
+  "work_digest": "sha256:962385bad3e416f1f3c291e463ed40ad11909342984b549fdbcc35e2057557a4",
+  "lease_id": "lease_01JF9Z9C",
+  "holder_agent_id": "worker-01",
+  "expires_at": "2026-12-15T08:09:33Z"
+}

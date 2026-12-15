@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/wgd85/syncdok/main/schemas/login-response.schema.json",
+  "$id": "https://schemas.sysruna.com/syncdok/2.0/login-response.schema.json",
   "title": "SyncDok POST /v2/login response",
-  "description": "Short-lived scoped bearer token plus a rotating refresh token. The response MUST be served with Cache-Control: no-store and must never be logged. A reused rotated token revokes the whole token family.",
-  "$comment": "schema_version 2.0",
+  "description": "Short-lived scoped access token plus a rotating refresh token. The response MUST be served with Cache-Control: no-store and must never be logged. A reused rotated token revokes the whole token family. When the token is bound to a proof-of-possession key (dpop_bound: true, RFC 9449) the token type is DPoP, never Bearer.",
+  "$comment": "schema_version 2.0 - additive changes only within 2.0.x; $id is tag-pinned, never the moving main branch",
   "type": "object",
   "required": [
     "schema_version",
@@ -26,7 +26,11 @@
     },
     "token_type": {
       "type": "string",
-      "const": "Bearer"
+      "enum": [
+        "Bearer",
+        "DPoP"
+      ],
+      "description": "DPoP when the token is key-bound (RFC 9449), Bearer otherwise; the if/then constraints below make the pair unambiguous."
     },
     "expires_in": {
       "type": "integer",
@@ -49,5 +53,53 @@
       "type": "boolean",
       "description": "true when the token is bound to a DPoP key (RFC 9449)."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "dpop_bound"
+        ],
+        "properties": {
+          "dpop_bound": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "token_type"
+        ],
+        "properties": {
+          "token_type": {
+            "const": "DPoP"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "dpop_bound"
+          ],
+          "properties": {
+            "dpop_bound": {
+              "const": true
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "token_type"
+        ],
+        "properties": {
+          "token_type": {
+            "const": "Bearer"
+          }
+        }
+      }
+    }
+  ]
 }

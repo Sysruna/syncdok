@@ -1,0 +1,10 @@
+{
+  "schema_version": "2.0",
+  "agent_id": "worker-01",
+  "work_digest": "sha256:962385bad3e416f1f3c291e463ed40ad11909342984b549fdbcc35e2057557a4",
+  "pending_ids": [
+    "msg_01JF9Z80",
+    "msg_01JF9Z81"
+  ],
+  "lease_ttl_sec": 300
+}

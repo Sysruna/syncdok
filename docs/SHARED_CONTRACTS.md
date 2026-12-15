@@ -1,4 +1,4 @@
-# Shared lightweight contracts (`v0.2.1`)
+# Shared lightweight contracts (`v0.2.2`)
 
 SyncDok talks to adapters, agents and sibling projects that are written by different people in
 different languages. To keep that possible without shipping a runtime SDK, the contracts are
@@ -12,7 +12,7 @@ Three rules make the set usable:
    schema by `$id` plus `sha256` and validates the document it received.
 2. **A version is `MAJOR.MINOR.PATCH`.** `MAJOR` may remove or retype a member; `MINOR` only adds
    members or loosens a constraint; `PATCH` is a byte-level correction with no shape change. The
-   contract set below is `0.2.1`.
+   contract set below is `0.2.2`.
 3. **One set, one folder, one lock file.** All five contracts live in
    [`schemas/contracts/`](../schemas/contracts) and are pinned together by
    [`schemas/contracts/contracts.lock.json`](../schemas/contracts/contracts.lock.json). No
@@ -20,18 +20,22 @@ Three rules make the set usable:
 
 | File | Contract | `$id` |
 | --- | --- | --- |
-| [`identifier.schema.json`](../schemas/contracts/identifier.schema.json) | artifact identifier: RFC 8141 URN + SHA-256 digest | `https://schemas.sysruna.com/contracts/0.2.1/identifier.schema.json` |
-| [`schema-pin.schema.json`](../schemas/contracts/schema-pin.schema.json) | schema pinning metadata for offline or mirrored verification | `…/0.2.1/schema-pin.schema.json` |
-| [`authzen-decision.schema.json`](../schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision (`HTTP 200` + `decision`) | `…/0.2.1/authzen-decision.schema.json` |
-| [`problem.schema.json`](../schemas/contracts/problem.schema.json) | RFC 9457 problem details (`application/problem+json`) | `…/0.2.1/problem.schema.json` |
-| [`receipt.schema.json`](../schemas/contracts/receipt.schema.json) | unified receipt envelope with JCS payload digest | `…/0.2.1/receipt.schema.json` |
+| [`identifier.schema.json`](../schemas/contracts/identifier.schema.json) | artifact identifier: RFC 8141 URN + SHA-256 digest | `https://schemas.sysruna.com/contracts/0.2.2/identifier.schema.json` |
+| [`schema-pin.schema.json`](../schemas/contracts/schema-pin.schema.json) | schema pinning metadata for offline or mirrored verification | `…/0.2.2/schema-pin.schema.json` |
+| [`authzen-decision.schema.json`](../schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision (`HTTP 200` + `decision`) | `…/0.2.2/authzen-decision.schema.json` |
+| [`problem.schema.json`](../schemas/contracts/problem.schema.json) | RFC 9457 problem details (`application/problem+json`) | `…/0.2.2/problem.schema.json` |
+| [`receipt.schema.json`](../schemas/contracts/receipt.schema.json) | unified receipt envelope with JCS payload digest | `…/0.2.2/receipt.schema.json` |
 
 `contracts.lock.json` is the pin: for every contract it records `sha256`, `bytes` and `$id`, and
 under `wire_schemas` it records the wire schemas a repository ships besides the five contracts.
-A consumer verifies a fetched file against the lock before parsing it. SyncDok's own wire schemas
-are `schemas/pulse.schema.json`, `schemas/login-request.schema.json` and
-`schemas/login-response.schema.json`; the pulse schema is the one file shared byte-identically
-with `fromfive`, so the zero-token watcher and the server cannot drift apart.
+A consumer verifies a fetched file against the lock before parsing it.
+[`../scripts/verify-contracts.py`](../scripts/verify-contracts.py) re-hashes the checkout against
+the lock — `sha256`, bytes and `$id` — and
+[`../.github/workflows/contracts.yml`](../.github/workflows/contracts.yml) runs it on every push.
+SyncDok's own wire schemas are `schemas/pulse.schema.json`, `schemas/claim.schema.json`,
+`schemas/login-request.schema.json` and `schemas/login-response.schema.json`; `pulse` and `claim`
+are the two files shared byte-identically with `fromfive` (both are listed under `wire_schemas`),
+so the zero-token watcher and the server cannot drift apart.
 
 ## Contract 1 — Identifier (`urn` + digest)
 
@@ -47,7 +51,8 @@ with `fromfive`, so the zero-token watcher and the server cannot drift apart.
 
 - `urn` follows RFC 8141 shape `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>`. The `kind` a
   contract may use is a closed list — `contract`, `schema`, `policy`, `tool`, `receipt`, `event`,
-  `role`, `overlay`, `api`, `catalog`, `task` — so a typo cannot invent a new namespace. A
+  `role`, `overlay`, `api`, `catalog`, `task`, `agent`, `owner`, `adapter` — so a typo cannot
+  invent a new namespace. A
   pre-release or build suffix (`@1.0.0-rc.1`, `@1.0.0+build.7`) is valid SemVer and is accepted.
 - `digest` is `sha256:` over the exact bytes being referenced (a manifest, a policy file, a
   schema, a receipt). A consumer re-hashes and rejects on mismatch.
@@ -141,7 +146,7 @@ without a translator.
 
 ```json
 {
-  "receipt_version": "0.2.1",
+  "receipt_version": "0.2.2",
   "receipt_id": "rcp_01JF9Z8B",
   "receipt_type": "decision",
   "issued_at": "2026-12-15T08:04:33Z",

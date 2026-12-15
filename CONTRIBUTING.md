@@ -59,8 +59,9 @@ copyright assignment.
 
 Schemas in `schemas/` are the wire and integration contracts shared with adapters and other
 projects. The five shared lightweight contracts live in `schemas/contracts/` and are pinned by
-`schemas/contracts/contracts.lock.json`; SyncDok's own wire schemas (`pulse`, `login-request`,
-`login-response`) live in `schemas/`. They follow [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md):
+`schemas/contracts/contracts.lock.json`; SyncDok's own wire schemas (`pulse`, `claim`,
+`login-request`, `login-response`) live in `schemas/`, and `scripts/verify-contracts.py` checks
+every locked file (`sha256`, bytes, `$id`) in CI. They follow [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md):
 
 - JSON Schema Draft 2020-12, `$id` stable and the bytes identical to the published standard, so
   `contracts.lock.json` verifies with `sha256`;

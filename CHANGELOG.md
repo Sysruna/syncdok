@@ -8,6 +8,50 @@ point at which the P0 architecture audit was folded into the specification, sche
 governance. The application's own `package.json` version is versioned separately, because the
 shipped console/room API (`v1`) and the designed wire contract (`/v2`) move at different speeds.
 
+## [v0.2.2] — 2026-12-15
+
+Contract and schema closing pass. **No runtime code changed**: `src/`, `sql/`, `test/` and the
+`v1` API of `docs/API.md` are untouched.
+
+### Added
+
+- `schemas/claim.schema.json` — the `POST /v2/claim` lease contract (`sha256:e96c965f…`),
+  byte-identical to the published `0.2.2` standard and shared with `fromfive`. The lock file's
+  `wire_schemas` now pins it beside `pulse`.
+- `schemas/examples/claim-request.json`, `schemas/examples/claim-response.json` — one validated
+  instance for each branch of the `oneOf`.
+- `schemas/examples/login-response-dpop.json` — a `dpop_bound: true` / `token_type: "DPoP"`
+  instance, so both branches of the token-type rule have an example.
+- `.github/workflows/contracts.yml` and `scripts/verify-contracts.py` (standard library only):
+  every locked contract and every shipped wire schema must match its `sha256`, `bytes` and `$id`.
+
+### Changed
+
+- **The published `0.2.2` contract bytes.** The five contracts in `schemas/contracts/` and
+  `contracts.lock.json` are replaced byte for byte with the `0.2.2` standard.
+- `schemas/login-response.schema.json`: `token_type` is no longer `const: "Bearer"`. It is
+  `Bearer` or `DPoP`, and `if`/`then` binds it to `dpop_bound`: `true` ⇒ `"DPoP"`, otherwise
+  `"Bearer"`. A key-bound token that claimed to be a bearer token (or the reverse) is now
+  unrepresentable.
+- `schemas/login-request.schema.json` and `schemas/login-response.schema.json` take a tag-pinned
+  `$id` (`https://schemas.sysruna.com/syncdok/2.0/…`) instead of a `main`-branch raw URL, matching
+  `pulse` and `claim`.
+- `schemas/examples/receipt.json` — `receipt_version: "0.2.2"`.
+- `docs/SYNC_TOKEN_PULSE_SPEC.md` (v5) — §1.4 now specifies `POST /v2/claim` against
+  `claim.schema.json` (request/response members, `already_claimed` on a live lease, lease expiry)
+  instead of describing it as "a later revision", §2.1 states the `DPoP` token-type rule, and the
+  conformance checklist covers both.
+- `docs/SHARED_CONTRACTS.md` — `0.2.2` set, `claim` beside `pulse` under `wire_schemas`, the
+  14-kind URN list, and a pointer to the CI verifier.
+
+### Compatibility
+
+- `schemas/pulse.schema.json` already matched the published `0.2.2` bytes (`sha256:d5ddb715…`);
+  it is verified against the lock rather than changed.
+- A `v0.2.1` login response that set `dpop_bound: true` with `token_type: "Bearer"` no longer
+  validates; the `0.2.1` bytes stay readable in the `v0.2.1` tag. The `v1` API and its tests are
+  unaffected.
+
 ## [v0.2.1] — 2026-12-15
 
 Contract hotfix on top of `v0.2.0`. **No runtime code changed**: `src/`, `sql/` and `test/` are

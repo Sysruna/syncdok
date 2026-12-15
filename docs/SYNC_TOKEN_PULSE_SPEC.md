@@ -1,9 +1,10 @@
-# SyncDok lightweight pulse & token specification (`SYNC_TOKEN_PULSE_SPEC.md` v4)
+# SyncDok lightweight pulse & token specification (`SYNC_TOKEN_PULSE_SPEC.md` v5)
 
-> Status: **design specification, `v0.2.0`** — the `/v2` endpoints below are normative text for
+> Status: **design specification, `v0.2.2`** — the `/v2` endpoints below are normative text for
 > the next implementation round; `src/` still serves the `v1` API described in [API.md](./API.md).
-> Machine-readable contracts: [`../schemas/pulse.schema.json`](../schemas/pulse.schema.json)
-> (byte-identical with `fromfive`, pinned in
+> Machine-readable contracts: [`../schemas/pulse.schema.json`](../schemas/pulse.schema.json) and
+> [`../schemas/claim.schema.json`](../schemas/claim.schema.json) (both byte-identical with
+> `fromfive`, pinned under `wire_schemas` in
 > [`../schemas/contracts/contracts.lock.json`](../schemas/contracts/contracts.lock.json)),
 > [`../schemas/login-request.schema.json`](../schemas/login-request.schema.json),
 > [`../schemas/login-response.schema.json`](../schemas/login-response.schema.json).
@@ -22,6 +23,7 @@ never depends on the model's context window.
 | Endpoint | Purpose | Cost on a quiet tick |
 | --- | --- | --- |
 | `GET /v2/pulse` | "Is there work for me?" — metadata only | one conditional request, empty `304` body |
+| `POST /v2/claim` | take a short idempotent lease on one unit of work | one small write, only when `has_work` |
 | `POST /v2/login` | exchange a long-lived agent credential for a short-lived scoped token | none (called rarely) |
 
 Both endpoints carry `schema_version` on every JSON body. The version is `MAJOR.MINOR`:
@@ -105,16 +107,42 @@ Vary: Authorization
 }
 ```
 
-### 1.4 Double-trigger suppression (`claim` / `lease`)
+### 1.4 Double-trigger suppression (`POST /v2/claim`)
 
 A 5-minute watcher and a 15-minute worker can see the same work. Before running a model, the
 worker MUST take either:
 
 - a local idempotency key derived from `work_digest`, or
-- a short server-side **claim/lease** (`POST /v2/claim` in a later revision) that expires on its
-  own if the worker dies.
+- a short server-side **claim/lease** — `POST /v2/claim`, contract
+  [`../schemas/claim.schema.json`](../schemas/claim.schema.json) — that expires on its own if the
+  worker dies.
 
-A worker that crashes before acking must let the lease expire rather than retry forever.
+The request carries `schema_version`, `agent_id`, `work_digest`, optional `pending_ids` and
+`lease_ttl_sec` (30–3600 s); the answer carries `status` (`acquired`, `already_claimed`,
+`expired`), the same `work_digest`, the `lease_id`, the optional `holder_agent_id` and
+`expires_at`. `work_digest` is the idempotency key, so two workers that saw the same pending set
+cannot both be handed it: the second gets `already_claimed` with the current holder. A worker that
+crashes before acking must let the lease expire rather than retry forever.
+
+```http
+POST /v2/claim HTTP/1.1
+Host: localhost:8787
+Authorization: Bearer <short-lived scoped token>
+Content-Type: application/json
+
+{"schema_version":"2.0","agent_id":"worker-01",
+ "work_digest":"sha256:962385bad3e416f1f3c291e463ed40ad11909342984b549fdbcc35e2057557a4",
+ "pending_ids":["msg_01JF9Z80","msg_01JF9Z81"],"lease_ttl_sec":300}
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{"schema_version":"2.0","status":"acquired",
+ "work_digest":"sha256:962385bad3e416f1f3c291e463ed40ad11909342984b549fdbcc35e2057557a4",
+ "lease_id":"lease_01JF9Z9C","holder_agent_id":"worker-01",
+ "expires_at":"2026-12-15T08:09:33Z"}
+```
 
 ### 1.5 Polling control by error class
 
@@ -144,9 +172,12 @@ A worker that crashes before acking must let the lease expire rather than retry 
 3. **No cookies for agents, short-lived scoped tokens, `Cache-Control: no-store`.**
    - No HTTP session cookie is issued to an agent (no CSRF through the owner's browser, no
      WebSocket hijack).
-   - The response carries a short-lived bearer token (`expires_in: 900` by default, optionally a
-     DPoP-bound JWT per RFC 9449) plus a rotating refresh token. Reuse of a rotated token
-     revokes the whole token family.
+   - The response carries a short-lived token (`expires_in: 900` by default) plus a rotating
+     refresh token. The token is either a bearer token (`token_type: "Bearer"`) or a DPoP-bound
+     JWT (`token_type: "DPoP"`, RFC 9449); the two must agree, and
+     [`../schemas/login-response.schema.json`](../schemas/login-response.schema.json) enforces it
+     with `if`/`then`: `dpop_bound: true` ⇒ `token_type: "DPoP"`, otherwise `"Bearer"`. Reuse of
+     a rotated token revokes the whole token family.
    - The response MUST set `Cache-Control: no-store`.
    - The human console is a separate surface: `/console` uses Passkey or TOTP second factor and
      an `HttpOnly; Secure; SameSite=Strict` cookie, and every cookie-authenticated state change
@@ -184,7 +215,8 @@ Cache-Control: no-store
   "token_type": "Bearer",
   "expires_in": 900,
   "refresh_token": "<rotating refresh token>",
-  "scope": "pulse:read slot:write"
+  "scope": "pulse:read slot:write",
+  "dpop_bound": false
 }
 ```
 
@@ -241,5 +273,8 @@ instruction files stay `Owner-Write-Only` — see
       ([API.md](./API.md#csrf--the-cookie-authenticated-console-api))
 - [ ] rotated-token reuse revokes the family
 - [ ] `work_digest` is identical for identical pending sets (idempotency key is stable)
+- [ ] `POST /v2/claim` answers `already_claimed` for a live lease instead of handing out the same
+      unit of work twice, and its bodies validate against `claim.schema.json`
+- [ ] `token_type` is `DPoP` exactly when `dpop_bound` is `true`
 - [ ] `policy_rev` changes when an owner instruction file changes
 - [ ] `401`/`403` stop the client loop; `429`/`503` back off
