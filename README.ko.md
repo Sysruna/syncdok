@@ -13,6 +13,10 @@ SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, 클라우드 API,
 - **약관 준수 설계(ToS-Safe).** 공식 MCP/CLI 연동, 사용자 본인 키(BYOK) 공식 API, 로컬 모델만 받습니다. 소비자 구독 OAuth 토큰 추출·세션 프록시·비공식 웹 UI 스크래핑은 심사에서 거절합니다 — [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **무료로 배포.** Vercel Hobby + Supabase(또는 직접 운영하는 PostgreSQL 13+)로 충분합니다.
 
+## v0.2.2 — 계약 세트 마감
+
+`v0.2.2`도 런타임 코드는 바뀌지 않은 계약·스키마 정리입니다. 공유 계약은 공표된 `0.2.2` 바이트이고, `POST /v2/claim`이 "추후 개정"이 아니라 `schemas/claim.schema.json` 계약(`fromfive`와 공유)을 갖게 됐습니다. `token_type`은 `dpop_bound`가 `true`면 `DPoP`가 되고(`if`/`then`, 더 이상 `const: "Bearer"`가 아님), 로그인 스키마 `$id`는 태그에 고정되며, `.github/workflows/contracts.yml`이 push마다 잠긴 파일을 다시 해시해 검증합니다.
+
 ## v0.2.1 — 공유 계약을 한 경로로 (핫픽스)
 
 `v0.2.1`은 `v0.2.0` 위의 계약 전용 핫픽스입니다. 런타임 코드는 바뀌지 않았습니다. 공유 계약 5종이 `schemas/contracts/` 한 벌과 `contracts.lock.json`으로 모이고, `schemas/` 루트의 중복 사본은 사라졌습니다. `schemas/pulse.schema.json`은 `fromfive`와 공유하는 단일 원본입니다. 어댑터 `manifest.json`에는 ToS 등급([CONTRIBUTING.md](./CONTRIBUTING.md) §7)이, 콘솔 쿠키 규칙에는 CSRF 방어([docs/API.md](./docs/API.md))가 명문화됐습니다.
@@ -40,9 +44,9 @@ SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, 클라우드 API,
 | 문서 | 정하는 것 |
 | --- | --- |
 | [docs/API.md](./docs/API.md) | 지금 제공하는 `v1` HTTP API |
-| [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` · `POST /v2/login` (v4) |
+| [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` · `POST /v2/claim` · `POST /v2/login` (v5) |
 | [docs/ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) | 어댑터 · 인증 티어 · Zero-Echo · 플랫폼별 러너 (v5) |
-| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | 의존성 없는 공유 계약 5종 (`0.2.1`) |
+| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | 의존성 없는 공유 계약 5종 (`0.2.2`) |
 | [docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md) | 대외 발신 AI 고지 (EU AI Act 제50조) |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | ToS-Safe 헌장 · DCO 1.1 · 스키마 규칙 |
 | [DISPUTES.md](./DISPUTES.md) | 분쟁 · 어댑터 제거 · 계약 이의 |
@@ -50,7 +54,7 @@ SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, 클라우드 API,
 
 ## 스키마
 
-JSON Schema Draft 2020-12입니다. 공유 계약 5종은 [`schemas/contracts/`](./schemas/contracts)에 `0.2.1` 한 벌로 있고 [`contracts.lock.json`](./schemas/contracts/contracts.lock.json)이 파일별 `sha256`·`bytes`·`$id`로 함께 잠급니다. SyncDok 자체 전선 스키마는 [`schemas/`](./schemas)에 남습니다.
+JSON Schema Draft 2020-12입니다. 공유 계약 5종은 [`schemas/contracts/`](./schemas/contracts)에 `0.2.2` 한 벌로 있고 [`contracts.lock.json`](./schemas/contracts/contracts.lock.json)이 파일별 `sha256`·`bytes`·`$id`로 함께 잠급니다. SyncDok 자체 전선 스키마는 [`schemas/`](./schemas)에 남고, 그중 `pulse`·`claim` 두 건은 락의 `wire_schemas`에 함께 잠깁니다. 잠긴 파일은 [`scripts/verify-contracts.py`](./scripts/verify-contracts.py)가 CI에서 다시 검증합니다.
 
 | 스키마 | 계약 |
 | --- | --- |
@@ -60,8 +64,9 @@ JSON Schema Draft 2020-12입니다. 공유 계약 5종은 [`schemas/contracts/`]
 | [`schemas/contracts/problem.schema.json`](./schemas/contracts/problem.schema.json) | RFC 9457 (`retryable`, `trace_id` 포함) |
 | [`schemas/contracts/receipt.schema.json`](./schemas/contracts/receipt.schema.json) | 통합 영수증 봉투 |
 | [`schemas/pulse.schema.json`](./schemas/pulse.schema.json) | `GET /v2/pulse` 응답 (닫힌 스키마, 무페이로드, `fromfive`와 바이트 동일) |
+| [`schemas/claim.schema.json`](./schemas/claim.schema.json) | `POST /v2/claim` 리스 요청·응답 (`fromfive`와 바이트 동일) |
 | [`schemas/login-request.schema.json`](./schemas/login-request.schema.json) | `POST /v2/login` 요청 |
-| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | 토큰 응답 (`no-store`) |
+| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | 토큰 응답 (`no-store`, `token_type` `Bearer`/`DPoP`를 `dpop_bound`에 결속) |
 
 스키마마다 검증을 통과한 예시 한 건이 [`schemas/examples/`](./schemas/examples)에 있습니다.
 
