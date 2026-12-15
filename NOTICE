@@ -1,0 +1,13 @@
+SyncDok
+Copyright 2026 SyncDok contributors
+
+This product includes software developed by the SyncDok contributors.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE and LICENSES/Apache-2.0.txt).
+
+The licence text is the unmodified Apache License 2.0. Each source file carries an SPDX
+identifier (SPDX-License-Identifier: Apache-2.0); files that cannot carry a header are covered by
+.reuse/dep5.
+
+Third-party components keep their own licences and notices:
+  - Next.js, React, node-postgres, web-push — MIT (see each package in package-lock.json)

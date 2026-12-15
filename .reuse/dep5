@@ -1,0 +1,8 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: syncdok
+Upstream-Contact: https://github.com/wgd85/syncdok/issues
+Source: https://github.com/wgd85/syncdok
+
+Files: *
+Copyright: 2026 SyncDok contributors
+License: Apache-2.0
