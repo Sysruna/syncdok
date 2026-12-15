@@ -1,0 +1,6 @@
+{
+  "decision": false,
+  "context": {
+    "policy_ref": "urn:x-sysruna:policy:syncdok/owner-write-only@1.2.0"
+  }
+}

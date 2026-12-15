@@ -1,0 +1,7 @@
+{
+  "agent_id": "worker-01",
+  "requested_scopes": [
+    "pulse:read",
+    "slot:write"
+  ]
+}

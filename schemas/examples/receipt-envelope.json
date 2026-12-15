@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.2",
+  "receipt_id": "rcp_01JF9Z8B",
+  "kind": "policy_decision",
+  "occurred_at": "2026-12-15T08:04:33Z",
+  "issuer": {
+    "urn": "urn:x-sysruna:hub:syncdok/local@2.0.0",
+    "name": "SyncDok local hub"
+  },
+  "subject": {
+    "schema_version": "0.2",
+    "urn": "urn:x-sysruna:agent:syncdok/worker-01@1.0.0",
+    "sha256": "sha256:44863eaee959abe82f9433a10382c13a57914fbcc5ff47f82103392772c67566"
+  },
+  "outcome": "denied",
+  "payload": {
+    "policy_ref": "urn:x-sysruna:policy:syncdok/owner-write-only@1.2.0"
+  }
+}

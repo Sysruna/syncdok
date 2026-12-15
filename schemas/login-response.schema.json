@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wgd85/syncdok/main/schemas/login-response.schema.json",
+  "title": "SyncDok POST /v2/login response",
+  "description": "Short-lived scoped bearer token plus a rotating refresh token. The response MUST be served with Cache-Control: no-store and must never be logged. A reused rotated token revokes the whole token family.",
+  "$comment": "schema_version 2.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "access_token",
+    "token_type",
+    "expires_in",
+    "refresh_token",
+    "scope"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "access_token": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 4096
+    },
+    "token_type": {
+      "type": "string",
+      "const": "Bearer"
+    },
+    "expires_in": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 3600,
+      "description": "Seconds. 900 by default; shorter is allowed, longer is not."
+    },
+    "refresh_token": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 4096
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z]+:[a-z]+( [a-z]+:[a-z]+)*$"
+    },
+    "dpop_bound": {
+      "type": "boolean",
+      "description": "true when the token is bound to a DPoP key (RFC 9449)."
+    }
+  }
+}

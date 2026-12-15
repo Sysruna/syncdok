@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wgd85/syncdok/main/schemas/login-request.schema.json",
+  "title": "SyncDok POST /v2/login request",
+  "description": "Bootstrap request from a local adapter, executed outside the model context (Zero-Echo). The credential itself travels in the Authorization header, never in the body and never in a query string.",
+  "$comment": "schema_version 2.0",
+  "type": "object",
+  "required": [
+    "agent_id",
+    "requested_scopes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "agent_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "requested_scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "pulse:read",
+          "slot:write",
+          "handoff:answer"
+        ]
+      }
+    }
+  }
+}

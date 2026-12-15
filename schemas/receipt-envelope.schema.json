@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wgd85/syncdok/main/schemas/receipt-envelope.schema.json",
+  "title": "Shared receipt envelope",
+  "description": "Contract 4: one minimal envelope for sync, policy, execution, block and handoff events, so an audit ledger or an OpenTelemetry backend can ingest it without translation. Metadata only: the envelope has no field for a secret, a message body or personal data.",
+  "$comment": "schema_version 0.2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "kind",
+    "occurred_at",
+    "issuer",
+    "subject",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.2",
+        "0.2.0"
+      ]
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "This revision defines: sync, policy_decision, execution, block, handoff."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "issuer": {
+      "type": "object",
+      "required": [
+        "urn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urn": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "subject": {
+      "$ref": "#/$defs/artifact_ref"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "allowed",
+        "denied",
+        "blocked",
+        "noop",
+        "error"
+      ]
+    },
+    "prev_receipt_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "Optional ledger chain: digest of the previous receipt."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional metadata. Must stay free of secrets, bodies and personal data."
+    }
+  },
+  "$defs": {
+    "artifact_ref": {
+      "type": "object",
+      "description": "A reference to an artifact that can be fetched elsewhere, sealed with its digest. Verifying the digest before use closes the time-of-check/time-of-use window.",
+      "required": [
+        "schema_version",
+        "urn",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "0.2",
+            "0.2.0"
+          ]
+        },
+        "urn": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^urn:x-sysruna:[a-z][a-z0-9-]{0,31}:[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]{1,32})?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "Digest of the exact bytes of the referenced artifact."
+        },
+        "media_type": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional media type hint, e.g. application/json."
+        }
+      }
+    }
+  }
+}

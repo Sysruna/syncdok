@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0",
+  "workspace_cursor": "cur_01JF9Z8A",
+  "has_work": true,
+  "pending_count": 2,
+  "pending_ids": [
+    "msg_01JF9Z80",
+    "msg_01JF9Z81"
+  ],
+  "wake_hashes": [
+    "a9f3c1",
+    "all"
+  ],
+  "work_digest": "sha256:962385bad3e416f1f3c291e463ed40ad11909342984b549fdbcc35e2057557a4",
+  "policy_rev": 43,
+  "next_min_poll_sec": 300
+}
