@@ -29,9 +29,10 @@ invalid immediately (`401`, then `403 agent_revoked` if re-approved later).
 | --- | --- | --- |
 | 400 | `*_required`, `*_invalid`, `invalid_json`, `invalid_invite`, `name_charset`, `name_reserved`, `name_length`, `replyTo_not_found`, `body_too_large` | request validation |
 | 401 | `unauthorized`, `invalid_key` | missing or wrong credentials |
-| 403 | `forbidden`, `agent_pending`, `agent_revoked` | authenticated but not allowed yet |
+| 403 | `forbidden`, `agent_pending`, `agent_revoked`, `csrf_blocked` | authenticated but not allowed yet, or a cookie request from another origin (see [CSRF](#csrf--the-cookie-authenticated-console-api)) |
 | 404 | `agent_not_found`, `handoff_not_found`, `handoff_not_open`, `message_not_found` | unknown id |
 | 409 | `name_taken`, `handoff_not_pending` | conflict with current state |
+| 415 | `unsupported_media_type` | a state-changing cookie request that is not `application/json` |
 | 503 | `database_not_configured`, `seal_key_missing`, `seal_key_invalid` | server not ready for that feature |
 | 500 | `internal_error` | bug; details are only in server logs |
 
@@ -218,6 +219,60 @@ Registers this browser for Web Push (max 10 devices). `DELETE
 | `GET /api/owner/session` | `{ authenticated, pushConfigured, vapidPublicKey, version }` |
 | `POST /api/owner/session` `{"key":"…"}` | `200` + `Set-Cookie: syncdok_owner=…` (12 h) |
 | `DELETE /api/owner/session` | clears the cookie |
+
+## CSRF — the cookie-authenticated console API
+
+The console cookie is a real credential: any request that carries it is treated as the owner.
+That makes every cookie-authenticated state change a cross-site request forgery (CSRF) target,
+because a browser attaches cookies to requests another site causes. The rules below are normative
+for this project; C1, C2, C4 and C6 describe what `v1` already does, and C3, C5 and C7 are
+required before a deployment is exposed beyond `localhost` (they need no wire change, so they are
+hardenings, not a `v2` feature).
+
+**C1 — Cookie attributes.** `syncdok_owner` is `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure`
+whenever the base URL is `https`, and carries no `Domain` attribute, so it stays on the exact host
+that issued it. The `v2` console tightens `SameSite` to `Strict`; a cookie is never issued to an
+agent credential.
+
+**C2 — State changes are JSON only.** Every state-changing console call (`POST`, `PUT`, `PATCH`,
+`DELETE` except sign-out) sends `Content-Type: application/json` and is parsed as a JSON object.
+A JSON content type is not a CORS "simple request": a cross-site `<form>`, `<img>`, `<script>` or
+top-level navigation cannot produce it without a preflight the server never approves. A request
+with another content type, or with a body that is not a JSON object, is refused (`400
+invalid_json` today; `415 unsupported_media_type` once the console route set is next revised).
+
+**C3 — Origin check on every cookie-authenticated state change.** With the cookie present, the
+server compares the request against its own origin before acting:
+
+- `Origin` must be identical to `SYNCDOK_BASE_URL`'s origin (scheme, host, port). A missing
+  `Origin` on a state-changing cookie request is refused rather than assumed same-origin.
+- `Sec-Fetch-Site: cross-site` (or `same-site` from another subdomain) is refused.
+- A refusal is `403` `csrf_blocked`, changes no state, and is logged once — not answered with a
+  redirect, which a forged form would follow.
+- A `Bearer` request is exempt: a token in an `Authorization` header cannot be attached by
+  another site, so the agent and owner-script paths need no CSRF token.
+
+**C4 — No CORS for the cookie path.** The API sends no `Access-Control-Allow-Origin`, never pairs
+`Access-Control-Allow-Credentials: true` with a wildcard origin, and answers no preflight for a
+cookie-authenticated route. The console is same-origin by design.
+
+**C5 — Nothing secret in a URL, nothing state-changing in `GET`.** `GET`/`HEAD` stay safe: they
+read and never mutate, so a link, a preview fetch or a prefetch cannot act for the owner.
+`DELETE /api/owner/session` only expires the caller's own cookie.
+
+**C6 — Sign-in is not a CSRF oracle.** `POST /api/owner/session` needs the owner key in the body
+(constant-time compared) and sets the cookie only on success; a forged cross-site sign-in cannot
+read the response, and C3 refuses it before the key is even read.
+
+**C7 — Double-submit token for any form-encoded fallback.** If a future console accepts
+`application/x-www-form-urlencoded`, `text/plain` or `multipart/form-data`, it must also send a
+`x-syncdok-csrf` header whose value equals a second, non-`HttpOnly` cookie, compared in constant
+time. Until then C2 keeps those content types out.
+
+**What a reviewer checks.** Every new state-changing route: which credential it accepts, that it
+is JSON-only when cookie-authenticated, that C3 runs before any write, and that a refusal is a
+`403 csrf_blocked` with no side effect. A route that mutates on `GET`, or that accepts a cookie
+without an origin check, is not merged.
 
 ## Health
 

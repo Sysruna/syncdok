@@ -8,6 +8,50 @@ point at which the P0 architecture audit was folded into the specification, sche
 governance. The application's own `package.json` version is versioned separately, because the
 shipped console/room API (`v1`) and the designed wire contract (`/v2`) move at different speeds.
 
+## [v0.2.1] — 2026-12-15
+
+Contract hotfix on top of `v0.2.0`. **No runtime code changed**: `src/`, `sql/` and `test/` are
+untouched, and the `v1` API of `docs/API.md` behaves exactly as before.
+
+### Changed
+
+- **One path for the shared contracts.** The five lightweight contracts now live in
+  `schemas/contracts/` — `identifier.schema.json`, `schema-pin.schema.json`,
+  `authzen-decision.schema.json`, `problem.schema.json`, `receipt.schema.json` — byte-identical
+  to the published `0.2.1` standard, together with `schemas/contracts/contracts.lock.json`, which
+  pins each file by `sha256`, `bytes` and `$id`.
+- `schemas/pulse.schema.json` is now the single origin shared with `fromfive`
+  (`sha256:d5ddb715…`), so the server and the zero-token watcher validate against the same bytes.
+- `schemas/examples/` follows the new contracts: `identifier.json` and `receipt.json` replace
+  `artifact-ref.json` and `receipt-envelope.json`, and a `schema-pin.json` instance was added. All
+  eight instances validate.
+
+### Removed
+
+- `schemas/artifact-ref.schema.json`, `schemas/authzen-decision.schema.json`,
+  `schemas/problem.schema.json`, `schemas/receipt-envelope.schema.json` — duplicate copies of
+  contracts that now live only in `schemas/contracts/`. `artifact-ref` is `identifier`,
+  `receipt-envelope` is `receipt`; nothing is left at two paths.
+
+### Added
+
+- `CONTRIBUTING.md` §7 — the `manifest.json` spec now requires `tosTier` and, for Tier 2, the
+  vendor-policy notice and the automatic Tier 1 fallback fields. The template and all six bundled
+  manifests carry `tosTier`.
+- `docs/API.md` — a normative CSRF section for the cookie-authenticated `/console` state-changing
+  API, and the `csrf_blocked` / `unsupported_media_type` error codes that come with it.
+- `CONTRIBUTING.md` — the schema rules point at `schemas/contracts/` and at `contracts.lock.json`.
+
+### Compatibility
+
+- The consumer-facing names are stable: `urn:x-sysruna` identifiers keep working, and the
+  `0.2.0` files stay readable in the `v0.2.0` tag.
+- `problem.schema.json` loosened to RFC 9457 §3.2 (`additionalProperties: true`) and requires
+  `type`, `title`, `status`, `retryable`; a `0.2.0` problem document still validates.
+- The receipt envelope completed its `0.2.0` shape: `receipt_version`, `receipt_type`,
+  `issued_at`, `actor_urn`, `outcome`, `payload_digest` — a `0.2.0` receipt does not validate
+  against `0.2.1`, and the rename makes that visible instead of silent.
+
 ## [v0.2.0] — 2026-12-15
 
 Design and contract release. No runtime code was added or changed; `src/` still serves the `v1`
@@ -27,12 +71,14 @@ API of `docs/API.md`.
   (Tier 1 official API/MCP/A2A, Tier 2 local official binary, Tier 0 hard-blocked), agent
   isolation with Owner-Write-Only instruction files, Zero-Echo in four layers, the six-platform
   runner matrix, and the Manifest V3 extension minimum.
-- `docs/SHARED_CONTRACTS.md` — the four zero-dependency lightweight contracts.
+- `docs/SHARED_CONTRACTS.md` — the four zero-dependency lightweight contracts. *(Five since
+  `v0.2.1`, in `schemas/contracts/`.)*
 - `docs/AI_DISCLOSURE.md` — outbound AI notice (EU AI Act Article 50), Default-On.
 - `schemas/` — JSON Schema Draft 2020-12 contracts with `$id` pinned to their raw URL:
   `pulse`, `login-request`, `login-response`, `artifact-ref` (URN + SHA-256), `authzen-decision`,
   `problem` (RFC 9457), `receipt-envelope`. `schemas/examples/` holds one validated instance per
-  schema.
+  schema. *(Since `v0.2.1` the shared contracts live in `schemas/contracts/` — `artifact-ref` is
+  `identifier`, `receipt-envelope` is `receipt` — and `pulse` is the file shared with `fromfive`.)*
 - `DISPUTES.md` — dispute, takedown and contract-objection process with a 72-hour first response.
 - `.github/workflows/dco.yml` — DCO 1.1 verification for every commit in a push or pull request.
 - `LICENSES/Apache-2.0.txt`, `.reuse/dep5`, `NOTICE` — REUSE-style licence layout around the

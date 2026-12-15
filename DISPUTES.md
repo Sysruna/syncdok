@@ -45,7 +45,7 @@ Schema and contract changes follow [SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS
 
 - an additive change ships in a `MINOR` revision and is announced in `CHANGELOG.md`;
 - a breaking change ships under a new file name with a new `MAJOR` and a stated migration note;
-- a consumer that pinned a raw URL is never broken in place. If it was, that is a bug and the
+- a consumer that pinned a schema `$id` (or a raw URL) is never broken in place. If it was, that is a bug and the
   dispute is accepted by default.
 
 ## What this document is not

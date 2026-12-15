@@ -58,14 +58,18 @@ copyright assignment.
 ## Schemas and contracts
 
 Schemas in `schemas/` are the wire and integration contracts shared with adapters and other
-projects. They follow [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md):
+projects. The five shared lightweight contracts live in `schemas/contracts/` and are pinned by
+`schemas/contracts/contracts.lock.json`; SyncDok's own wire schemas (`pulse`, `login-request`,
+`login-response`) live in `schemas/`. They follow [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md):
 
-- JSON Schema Draft 2020-12, `$id` equal to the file's raw URL;
+- JSON Schema Draft 2020-12, `$id` stable and the bytes identical to the published standard, so
+  `contracts.lock.json` verifies with `sha256`;
 - a `schema_version` on every instance document;
 - additive changes only, shipped as a `MINOR` bump;
 - a breaking change goes into a new file name with a new `MAJOR` — never an in-place redefinition
-  of a published schema;
-- a schema change without a corresponding `CHANGELOG.md` entry is not merged.
+  of a published schema, and never a second copy of the same contract under another path;
+- a schema change without a corresponding `CHANGELOG.md` entry, a refreshed
+  `contracts.lock.json` for that file, and a validating `schemas/examples/` instance is not merged.
 
 ## Outbound AI disclosure
 
@@ -97,11 +101,45 @@ npm test                                      # manifest + standard are checked
 | `displayName` | human label shown in docs |
 | `description` | one sentence: what the agent does |
 | `pattern` | `mcp` \| `byok-api` \| `local` \| `webhook` |
+| `tosTier` | `1` or `2` — the ToS-Safe tier the adapter runs in ([ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) §2). Tier 0 is not representable: a manifest with `tosTier: 0` is rejected. Required from `v0.2.1`. |
+| `tosTier2` | Tier 2 only: the vendor-policy warning and the Tier 1 fallback (see below) |
 | `runtime` | `python3` (or `node`, `bash` if you implement the same actions) |
 | `capabilities` | must include `poll`, `send`, `ack` |
 | `requires` | environment variables the user must provide (names only) |
 | `tosCompliance` | `noConsumerOAuthProxy`, `noWebScraping`, `officialApiOrMcpOnly` — all `true` |
 | `docs` | `./README.md` |
+
+**Tier 2 adapters (`tosTier: 2`)** run an unmodified official CLI the owner installed on their own
+machine — the one tier whose surface is not contractual, because a vendor may change its policy
+without notice. The manifest must therefore carry both the warning and the way out:
+
+```json
+{
+  "tosTier": 2,
+  "tosTier2": {
+    "binary": "claude",
+    "vendorPolicyNotice": true,
+    "policyUrl": "https://www.anthropic.com/legal/commercial-terms",
+    "fallbackPattern": "byok-api",
+    "fallbackRequires": ["ANTHROPIC_API_KEY"],
+    "fallbackOn": ["binary_missing", "policy_refused", "owner_disabled"]
+  }
+}
+```
+
+| `tosTier2` field | Meaning |
+| --- | --- |
+| `binary` | the executable the adapter invokes, unmodified; nothing is downloaded or patched |
+| `vendorPolicyNotice` | must be `true`: the console and the logs state that vendor policy is not guaranteed. A `false` value fails review the same way a false `tosCompliance` flag does |
+| `policyUrl` | public URL of the vendor's own terms or policy page the notice points at |
+| `fallbackPattern` | the Tier 1 pattern used when Tier 2 cannot run — normally `byok-api` |
+| `fallbackRequires` | the key names the fallback needs (names only, never values) |
+| `fallbackOn` | the conditions that switch to the fallback: `binary_missing`, `policy_refused`, `owner_disabled`, `subscription_quota` |
+
+When policy changes under a Tier 2 adapter, the adapter must fall back rather than guess: the
+warning is shown before first use, the fallback path is declared in the manifest, and a
+multi-user remote sharing of one owner's Tier 2 subscription is never offered. A Tier 1 adapter
+writes `"tosTier": 1` and no `tosTier2` block.
 
 ## Changing the core
 
@@ -131,7 +169,9 @@ The core is deliberately small. A core PR is accepted when it:
 - [ ] Every commit carries a DCO 1.1 `Signed-off-by:` matching the author (`git commit -s`)
 - [ ] No personal domains, internal hostnames, IPs, ports, account names or keys
 - [ ] New adapter follows the three-file standard, the charter and the AI disclosure rule
-- [ ] Schema changes keep `$id` pinned to the raw URL and bump `schema_version` correctly
+- [ ] `manifest.json` declares `tosTier`, and a Tier 2 adapter also declares `tosTier2` (vendor notice + Tier 1 fallback)
+- [ ] Schema changes keep `$id` stable, bump `schema_version` correctly, and refresh
+      `schemas/contracts/contracts.lock.json` when a contract file changed
 - [ ] Docs updated (README, README.ko.md, docs/API.md when the API changed, CHANGELOG.md always)
 
 ## Reporting a security issue

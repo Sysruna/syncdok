@@ -2,7 +2,9 @@
 
 > Status: **design specification, `v0.2.0`** — the `/v2` endpoints below are normative text for
 > the next implementation round; `src/` still serves the `v1` API described in [API.md](./API.md).
-> Machine-readable contracts: [`../schemas/pulse.schema.json`](../schemas/pulse.schema.json),
+> Machine-readable contracts: [`../schemas/pulse.schema.json`](../schemas/pulse.schema.json)
+> (byte-identical with `fromfive`, pinned in
+> [`../schemas/contracts/contracts.lock.json`](../schemas/contracts/contracts.lock.json)),
 > [`../schemas/login-request.schema.json`](../schemas/login-request.schema.json),
 > [`../schemas/login-response.schema.json`](../schemas/login-response.schema.json).
 > Companion document: [ADAPTER_RESEARCH.md](./ADAPTER_RESEARCH.md) (authentication tiers,
@@ -147,12 +149,13 @@ A worker that crashes before acking must let the lease expire rather than retry 
      revokes the whole token family.
    - The response MUST set `Cache-Control: no-store`.
    - The human console is a separate surface: `/console` uses Passkey or TOTP second factor and
-     an `HttpOnly; Secure; SameSite=Strict` cookie.
+     an `HttpOnly; Secure; SameSite=Strict` cookie, and every cookie-authenticated state change
+     passes the CSRF rules in [API.md](./API.md#csrf--the-cookie-authenticated-console-api).
 4. **Default-deny routing and the dual error contract.** Exactly `POST /v2/login` is the
    bootstrap exception; every other route sits behind deny-by-default authentication middleware.
    Failures answer `401` with both `WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750)
    and an `application/problem+json` body (RFC 9457, schema:
-   [`../schemas/problem.schema.json`](../schemas/problem.schema.json)).
+   [`../schemas/contracts/problem.schema.json`](../schemas/contracts/problem.schema.json)).
 
 ### 2.2 Browser-agent web-session login is out of scope
 
@@ -234,6 +237,8 @@ instruction files stay `Owner-Write-Only` — see
 - [ ] `Cache-Control` is `private, no-cache` on `/v2/pulse` and `no-store` on `/v2/login`
 - [ ] tokens in query strings are rejected with RFC 6750 + RFC 9457 errors
 - [ ] no cookie is issued to an agent credential
+- [ ] every cookie-authenticated state change is JSON-only and passes the origin check
+      ([API.md](./API.md#csrf--the-cookie-authenticated-console-api))
 - [ ] rotated-token reuse revokes the family
 - [ ] `work_digest` is identical for identical pending sets (idempotency key is stable)
 - [ ] `policy_rev` changes when an owner instruction file changes

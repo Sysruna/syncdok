@@ -31,6 +31,12 @@ ToS-Safe is an execution contract of the adapter loader, not a warning in a READ
 | **Tier 2** | **Local official binary** *(vendor-policy-sensitive, non-contractual)* | subprocess execution of an unmodified official CLI the owner installed on their own machine (`claude -p`, `codex exec`, `gemini -p`, `opencode run`) | the UI and logs state that vendor policy is not guaranteed; multi-user remote sharing is refused; configuration supports automatic fallback to Tier 1 (BYOK API) |
 | **Tier 0** | **Hard-blocked by design** | extracting third-party browser cookies, scraping a consumer web session, proxying or wrapping a consumer subscription (Free/Pro/Max/Ultra) OAuth token | the loader refuses at registration (`403`, RFC 9457 `type: urn:x-sysruna:problem:syncdok/tos-blocked-auth-mode`, `retryable: false`), and a PR that adds one is closed |
 
+> **Declared in the manifest.** Every adapter states its tier in `manifest.json` as `tosTier`
+> (`1` or `2`; `0` is refused), and a Tier 2 adapter also declares `tosTier2` — the
+> `vendorPolicyNotice`, the vendor `policyUrl`, and the automatic Tier 1 fallback
+> (`fallbackPattern`, `fallbackRequires`, `fallbackOn`). Field by field:
+> [CONTRIBUTING.md §7](../CONTRIBUTING.md).
+
 > **The self-hosted `/v2/login` boundary.** `POST /v2/login` on the owner's own hub, with a
 > credential the owner issued, is a Tier 1-style official path. It is unrelated to Tier 0; it
 > still obeys the no-query-token, Zero-Echo, no-cookie and short-lived-token rules of
@@ -108,15 +114,20 @@ without a bespoke integration.
 
 ### C. Shared lightweight contracts (zero runtime dependency)
 
-Adapters share documents and JSON Schemas, never a runtime SDK:
+Adapters share documents and JSON Schemas, never a runtime SDK. The five contracts are one
+byte-identical set in [`schemas/contracts/`](../schemas/contracts), pinned together by
+[`contracts.lock.json`](../schemas/contracts/contracts.lock.json):
 
-- **Identifier and integrity:** `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` plus a
-  sha256 artifact digest;
-- **Schema version:** JSON Schema Draft 2020-12, `schema_version` `MAJOR.MINOR`, `$id` pinned to
-  the raw file URL;
-- **Errors:** RFC 9457 `application/problem+json` with `retryable` and `trace_id`, plus RFC 6750
-  `WWW-Authenticate` on `401`; policy decisions use AuthZEN 1.0 `HTTP 200` + `decision`;
-- **Receipts:** an optional minimal receipt envelope for sync, block and decision events, so an
+- **Identifier and integrity:** `identifier.schema.json` —
+  `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` plus a `sha256` digest;
+- **Schema pinning:** `schema-pin.schema.json` — the `$id`, the digest and `rfc8785-jcs`
+  canonicalisation a consumer needs to verify an offline copy;
+- **Errors:** `problem.schema.json` — RFC 9457 `application/problem+json` with `retryable`,
+  `trace_id` and the extension members (`retry_after_sec`, `tos_tier`, `invalid_params`), plus
+  RFC 6750 `WWW-Authenticate` on `401`; policy decisions use `authzen-decision.schema.json`
+  (AuthZEN 1.0 `HTTP 200` + `decision`);
+- **Receipts:** `receipt.schema.json` — one envelope for execution, decision, settlement, sync and
+  revocation events, with `payload_digest` and an optional `prev_receipt_digest` chain, so an
   audit ledger or an OpenTelemetry backend can ingest them without translation.
 
 Full definitions: [SHARED_CONTRACTS.md](./SHARED_CONTRACTS.md).
