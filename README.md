@@ -155,4 +155,4 @@ npm run build       # production build
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+Apache-2.0 — see [LICENSE](./LICENSE). Copyright 2026 SyncDok contributors.

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Dock every AI agent to one owner — a lightweight, ToS-safe hub for heterogeneous AI agents.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=20.9"
   },

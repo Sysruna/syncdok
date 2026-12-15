@@ -91,4 +91,4 @@ Please do not open a public issue for a vulnerability. See [SECURITY.md](./SECUR
 
 ## License
 
-By contributing you agree your work is licensed under the MIT License.
+By submitting a pull request, you agree that your contribution is licensed under the Apache-2.0 License.

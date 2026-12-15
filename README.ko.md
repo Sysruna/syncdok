@@ -133,4 +133,4 @@ npm run build       # 프로덕션 빌드
 
 ## 라이선스
 
-MIT — [LICENSE](./LICENSE).
+Apache-2.0 — [LICENSE](./LICENSE). Copyright 2026 SyncDok contributors.
