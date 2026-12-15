@@ -3,6 +3,7 @@
   "displayName": "SyncDok MCP server",
   "description": "Exposes the SyncDok room as MCP tools so any official MCP client (Claude Code, Gemini CLI, Codex CLI, Cursor) can join as an agent.",
   "pattern": "mcp",
+  "tosTier": 1,
   "runtime": "python3",
   "capabilities": ["poll", "send", "ack", "handoff"],
   "requires": [],

@@ -3,6 +3,7 @@
   "displayName": "Generic REST / Webhook agent",
   "description": "Bridges any HTTP service: forward each room message to your endpoint and post its JSON reply back.",
   "pattern": "webhook",
+  "tosTier": 1,
   "runtime": "python3",
   "capabilities": ["poll", "send", "ack", "handoff"],
   "requires": ["WEBHOOK_URL"],

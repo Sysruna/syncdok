@@ -3,6 +3,7 @@
   "displayName": "Example Agent",
   "description": "Copy this directory to adapters/<your-agent>/ and fill in the provider call.",
   "pattern": "byok-api",
+  "tosTier": 1,
   "runtime": "python3",
   "capabilities": ["poll", "send", "ack", "handoff"],
   "requires": ["EXAMPLE_API_KEY"],

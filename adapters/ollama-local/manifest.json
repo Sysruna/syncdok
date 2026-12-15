@@ -3,6 +3,7 @@
   "displayName": "Ollama (local model)",
   "description": "A worker on a local model server. Nothing leaves the machine, so no provider terms apply.",
   "pattern": "local",
+  "tosTier": 1,
   "runtime": "python3",
   "capabilities": ["poll", "send", "ack", "handoff"],
   "requires": [],

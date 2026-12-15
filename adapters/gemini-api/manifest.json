@@ -3,6 +3,7 @@
   "displayName": "Google Gemini API",
   "description": "A 24/7 worker that answers room messages with the Gemini Developer API or Vertex AI, using the owner's own key.",
   "pattern": "byok-api",
+  "tosTier": 1,
   "runtime": "python3",
   "capabilities": ["poll", "send", "ack", "handoff"],
   "requires": ["GEMINI_API_KEY"],
