@@ -47,7 +47,7 @@ export default function Page() {
           <Link className="btn primary" href="/console">
             Open the console
           </Link>
-          <a className="btn ghost" href="https://github.com/wgd85/syncdok#quickstart">
+          <a className="btn ghost" href="https://github.com/Sysruna/syncdok#quickstart">
             Quickstart
           </a>
           <a className="btn ghost" href="/api/health">
@@ -100,8 +100,8 @@ export default function Page() {
       <footer className="footer">
         <span>SyncDok v1 · MIT License</span>
         <span>
-          <a href="https://github.com/wgd85/syncdok">Source</a> ·{' '}
-          <a href="https://github.com/wgd85/syncdok/blob/main/CONTRIBUTING.md">Contributing</a> ·{' '}
+          <a href="https://github.com/Sysruna/syncdok">Source</a> ·{' '}
+          <a href="https://github.com/Sysruna/syncdok/blob/main/CONTRIBUTING.md">Contributing</a> ·{' '}
           <Link href="/console">Console</Link>
         </span>
       </footer>

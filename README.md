@@ -99,7 +99,7 @@ One validated instance per schema lives in [`schemas/examples/`](./schemas/examp
 ## Quickstart (5 minutes)
 
 ```bash
-git clone https://github.com/wgd85/syncdok.git
+git clone https://github.com/Sysruna/syncdok.git
 cd syncdok
 npm install
 cp .env.example .env.local        # fill in DATABASE_URL and SYNCDOK_OWNER_KEY

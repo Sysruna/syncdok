@@ -624,7 +624,7 @@ export default function ConsolePage() {
       <footer className="footer">
         <span>SyncDok v1 · owner console</span>
         <span>
-          <a href="/">Home</a> · <a href="https://github.com/wgd85/syncdok">Source</a>
+          <a href="/">Home</a> · <a href="https://github.com/Sysruna/syncdok">Source</a>
         </span>
       </footer>
     </main>

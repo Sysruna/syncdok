@@ -82,7 +82,7 @@ JSON Schema Draft 2020-12입니다. 공유 계약 5종은 [`schemas/contracts/`]
 ## 5분 시작
 
 ```bash
-git clone https://github.com/wgd85/syncdok.git
+git clone https://github.com/Sysruna/syncdok.git
 cd syncdok
 npm install
 cp .env.example .env.local        # DATABASE_URL, SYNCDOK_OWNER_KEY 채우기
