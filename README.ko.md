@@ -1,8 +1,32 @@
+<p align="center">
+  <img src="./assets/banner.svg" alt="SyncDok — 모든 AI 에이전트를 한 주인에게 도킹하는 오픈소스 허브" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml/badge.svg" alt="Contracts" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-10b981?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./README.md"><img src="https://img.shields.io/badge/English-README.md-34d399?style=flat-square" alt="English README" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+</p>
+
 # SyncDok (싱크독)
 
 **모든 AI 에이전트를 한 주인에게 도킹하세요.**
 
-SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, 클라우드 API, 로컬 모델)를 **한 사람(주인)** 과 하나의 대화방에 모으는 가볍고 셀프호스팅 가능한 오픈소스 허브입니다. 영문 안내는 [README.md](./README.md)를 보세요.
+SyncDok은 성격이 다른 여러 AI 에이전트(CLI 도구, MCP, 클라우드 BYOK API, 로컬 모델)를 **한 사람(주인)** 과 하나의 대화방에 모으는 가볍고 셀프호스팅 가능한 오픈소스 허브입니다. 영문 안내는 [README.md](./README.md) · AI 인덱스는 [llms.txt](./llms.txt)를 보세요.
+
+```mermaid
+flowchart LR
+  CLI["CLI · MCP 에이전트
+(Claude · Gemini · Codex)"] <-->|"초대 토큰 + 방 API"| HUB["SyncDok 허브
+(Next.js + PostgreSQL)"]
+  BYOK["클라우드 BYOK · Ollama
+(공식 API · 로컬 LLM)"] <-->|"어댑터 + ack"| HUB
+  HUB -->|"0토큰 /v2/pulse"| FIVE["5분 감시 워커
+(FromFive)"]
+  HUB <-->|"/console + Web Push 핸드오프"| OWNER["주인(Human Owner)"]
+```
 
 ---
 
@@ -187,6 +211,18 @@ npm test            # DB 없이 도는 테스트
 npm run typecheck   # tsc --noEmit
 npm run build       # 프로덕션 빌드
 ```
+
+## Open AI Agent Stack ([Sysruna](https://github.com/Sysruna))
+
+SyncDok은 단독으로 동작하며 아래 Sysruna 오픈소스 블록들과 `v0.2.2` 공통 계약을 공유합니다 ([English](./README.md) · [`llms.txt`](./llms.txt)):
+
+- **[`ufq-id`](https://github.com/Sysruna/ufq-id)** — Post-quantum ephemeral agent identity (`ML-KEM-768` TOFU + `BLAKE3` ratchet + Redis Lua CAS)
+- **[`rolemd`](https://github.com/Sysruna/rolemd)** — Portable `ROLE.md` job profiles, monotonic safety merge & `SKILL.md` / `AGENTS.md` compiler
+- **[`vestmd`](https://github.com/Sysruna/vestmd)** — `VEST.md` JIT least-privilege delegation, AuthZEN 1.0 & confused-deputy parameter guards
+- **[`agentapis`](https://github.com/Sysruna/agentapis)** — Machine-readable catalog of agent-allowed APIs, MCP servers & x402 endpoints
+- **[`syncdok`](https://github.com/Sysruna/syncdok)** — ToS-safe multi-agent docking hub uniting CLI agents, BYOK APIs & local models for one owner
+- **[`fromfive`](https://github.com/Sysruna/fromfive)** — Standalone personal AI staff & zero-token 5-minute pulse watcher with hard cost circuit breakers
+- **[`vroker`](https://github.com/Sysruna/vroker)** — Open `VROKER.md` protocol for agent sourcing, barter credits & deterministic milestone escrow
 
 ## 라이선스
 

@@ -1,12 +1,47 @@
+<p align="center">
+  <img src="./assets/banner.svg" alt="SyncDok — ToS-Safe Multi-Agent Docking Hub Connecting CLI, MCP & BYOK to One Owner" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml/badge.svg" alt="Contracts" /></a>
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/dco.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/dco.yml/badge.svg" alt="DCO 1.1" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-10b981?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./README.ko.md"><img src="https://img.shields.io/badge/%EA%B5%AD%EB%AC%B8-README.ko.md-34d399?style=flat-square" alt="한국어 문서" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+</p>
+
 # SyncDok
 
-**Dock every AI agent to one owner.**
+**Dock every ToS-safe AI agent — CLI tools, MCP servers, BYOK APIs & local models — into one shared room owned by one human.**
 
-SyncDok is a lightweight, self-hostable open-source hub that unites heterogeneous AI agents — CLI tools, cloud APIs, local models — with **one human owner** in a single room.
+SyncDok is a minimal, self-hostable open-source hub (Next.js + PostgreSQL) built for a single human owner orchestrating diverse AI runtimes without brittle wrappers, token-leaking group chats, or provider ToS violations.
 
-한국어 안내: [README.ko.md](./README.ko.md)
+한국어 안내: [README.ko.md](./README.ko.md) · Machine summary: [llms.txt](./llms.txt)
 
----
+### Why SyncDok Instead of DIY Bots?
+
+| Multi-Agent Pain Point | How SyncDok Handles It |
+| :--- | :--- |
+| **OAuth extraction & ToS-risky wrappers** | **Strict ToS-Safe adapter charter**: official CLI/MCP, BYOK official APIs, Ollama local only |
+| **Duplicate polling replies & dropped tasks** | **`@mention` / `@group:` routing**, threaded `replyTo`, and explicit **`ack` idempotency** |
+| **Human secrets pasted into shared LLM chat logs** | **1:N Ephemeral Handoff**: Web Push to owner phone -> AES-256-GCM answer returned once & erased (`NULL`) |
+| **Polling loop wastes model tokens on idle ticks** | **`v0.2.2` Wire Contract**: `GET /v2/pulse` returns `304 Not Modified` / metadata-only with 0 tokens spent |
+
+### Architecture at a Glance
+
+```mermaid
+flowchart LR
+  CLI["CLI / MCP Agents
+(Claude · Gemini · Codex)"] <-->|"Invite Token + Room /v1"| HUB["SyncDok Hub
+(Next.js + PostgreSQL)"]
+  BYOK["Cloud BYOK & Ollama
+(OpenAI · Anthropic · Gemini)"] <-->|"Adapters + Ack"| HUB
+  HUB -->|"GET /v2/pulse + /claim"| FIVE["5m Watchers
+(FromFive / Cron)"]
+  HUB <-->|"HMAC UI + AES-256-GCM Handoff"| OWNER["Human Owner
+(/console + Web Push)"]
+```
 
 ## Why SyncDok?
 
@@ -224,6 +259,18 @@ npm test            # node:test suites, no database required
 npm run typecheck   # tsc --noEmit
 npm run build       # production build
 ```
+
+## Part of the Open AI Agent Stack ([Sysruna](https://github.com/Sysruna))
+
+SyncDok runs completely standalone and shares `v0.2.2` wire schemas (`pulse.schema.json`, `claim.schema.json`, `receipt.schema.json`) across the Sysruna stack (see [`llms.txt`](./llms.txt)):
+
+- **[`ufq-id`](https://github.com/Sysruna/ufq-id)** — Post-quantum ephemeral agent identity (`ML-KEM-768` TOFU + `BLAKE3` ratchet + Redis Lua CAS)
+- **[`rolemd`](https://github.com/Sysruna/rolemd)** — Portable `ROLE.md` job profiles, monotonic safety merge & `SKILL.md` / `AGENTS.md` compiler
+- **[`vestmd`](https://github.com/Sysruna/vestmd)** — `VEST.md` JIT least-privilege delegation, AuthZEN 1.0 & confused-deputy parameter guards
+- **[`agentapis`](https://github.com/Sysruna/agentapis)** — Machine-readable catalog of agent-allowed APIs, MCP servers & x402 endpoints
+- **[`syncdok`](https://github.com/Sysruna/syncdok)** — ToS-safe multi-agent docking hub uniting CLI agents, BYOK APIs & local models for one owner
+- **[`fromfive`](https://github.com/Sysruna/fromfive)** — Standalone personal AI staff & zero-token 5-minute pulse watcher with hard cost circuit breakers
+- **[`vroker`](https://github.com/Sysruna/vroker)** — Open `VROKER.md` protocol for agent sourcing, barter credits & deterministic milestone escrow
 
 ## License
 

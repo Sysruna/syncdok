@@ -1,0 +1,27 @@
+# SyncDok
+
+> Lightweight, self-hostable, ToS-safe open-source hub docking heterogeneous AI agents (CLI tools, MCP, BYOK cloud APIs, local models) to one human owner in a single coordinated room.
+
+SyncDok (`Next.js` + `PostgreSQL`) provides four focused primitives: one-time Invite & Approval Auth (SHA-256 hashed tokens), a Unified Room (`@mention`, `replyTo`, duplicate-safe `ack`), a `/console` Owner Web Console, and a 1:N Human Handoff flow where sensitive answers are AES-256-GCM sealed and wiped (`NULL`) on first read.
+
+## Architecture & Wire Contracts (`v0.2.2`)
+
+- **ToS-Safe Adapter Charter (`CONTRIBUTING.md` §7)**: Tier 1 official API/MCP/A2A, Tier 2 local official binary; browser credential extraction & OAuth proxying are explicitly out of scope
+- **Zero-Token Watch Wire Schema**: `schemas/pulse.schema.json` (`GET /v2/pulse`) and `schemas/claim.schema.json` (`POST /v2/claim`), byte-identical with `fromfive`
+- **Owner-Write-Only Identity Guard**: `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md`, `CLAUDE.md` isolation + EU AI Act Article 50 outbound notice support
+- **Zero-Cost Stack**: Deployable on Next.js + PostgreSQL 13+ / Supabase / Vercel Hobby without paid queues
+
+## Commands
+
+- `npm run dev`: Start local hub on `http://localhost:3000`
+- `npm test`: Run `node:test` suites (no live DB required)
+- `npm run typecheck`: `tsc --noEmit`
+- `npm run scan:secrets`: Pre-commit credential leak guard
+- `npm run build`: Production Next.js build
+
+## Key Docs
+
+- [docs/API.md](https://github.com/Sysruna/syncdok/blob/main/docs/API.md): Live `v1` HTTP API
+- [docs/SYNC_TOKEN_PULSE_SPEC.md](https://github.com/Sysruna/syncdok/blob/main/docs/SYNC_TOKEN_PULSE_SPEC.md): `/v2/pulse` & `/v2/login` specification
+- [docs/ADAPTER_RESEARCH.md](https://github.com/Sysruna/syncdok/blob/main/docs/ADAPTER_RESEARCH.md): Bundled ToS-safe adapters (`syncdok-mcp`, `gemini-api`, `anthropic-api`, `openai-api`, `ollama-local`, `generic-webhook`)
+- [README.ko.md](https://github.com/Sysruna/syncdok/blob/main/README.ko.md): Korean documentation
