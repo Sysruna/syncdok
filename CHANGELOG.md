@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2-ecosystem] - 2026-12-22
+- Synchronized `README.md` with the 18-module `Sysruna` Agent-Native Control Plane (`toolskim`, `memseal`, `sigpass`, `clearsip`).
+
+
 All notable changes to SyncDok are recorded here. The format follows Keep a Changelog, and the
 project uses `MAJOR.MINOR.PATCH`-shaped tags on `main`.
 
