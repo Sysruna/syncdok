@@ -289,3 +289,7 @@ This repository is part of the modular, standalone-first **[Sysruna](https://git
 - **Memory & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive)
 - **Execution, Browser, Voice & HITL**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup)
 - **Orchestration & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker)
+
+## RFC-001 (v2) Compatibility (`v0.3.0`)
+
+RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).

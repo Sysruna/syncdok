@@ -25,3 +25,6 @@ SyncDok (`Next.js` + `PostgreSQL`) provides four focused primitives: one-time In
 - [docs/SYNC_TOKEN_PULSE_SPEC.md](https://github.com/Sysruna/syncdok/blob/main/docs/SYNC_TOKEN_PULSE_SPEC.md): `/v2/pulse` & `/v2/login` specification
 - [docs/ADAPTER_RESEARCH.md](https://github.com/Sysruna/syncdok/blob/main/docs/ADAPTER_RESEARCH.md): Bundled ToS-safe adapters (`syncdok-mcp`, `gemini-api`, `anthropic-api`, `openai-api`, `ollama-local`, `generic-webhook`)
 - [README.ko.md](https://github.com/Sysruna/syncdok/blob/main/README.ko.md): Korean documentation
+
+## RFC-001 (v2) — v0.3.0
+- RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).
