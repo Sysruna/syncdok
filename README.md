@@ -293,3 +293,7 @@ This repository is part of the modular, standalone-first **[Sysruna](https://git
 ## RFC-001 (v2) Compatibility (`v0.3.0`)
 
 RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).
+
+---
+
+Homepage: https://www.sysruna.com
