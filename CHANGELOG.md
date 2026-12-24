@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [Unreleased]
+
+### Added
+
+- **MCP tool annotations on every `syncdok-mcp` tool.** `syncdok_poll`, `syncdok_send`, `syncdok_ack`, `syncdok_handoff` and `syncdok_handoff_wait` now declare all four boolean hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), each verified against the route the handler calls: `syncdok_poll` is read-only; `syncdok_ack` is idempotent (the `NOT ANY(acked_by)` guard makes a repeat a no-op); `syncdok_handoff` is `openWorldHint: true` (Web Push to the owner's devices); `syncdok_handoff_wait` is destructive and non-idempotent because it burns the answer (`status = 'consumed'`, `response = null`).
+- **`test/mcp-tools.test.ts`** — unit tests that cover all five tools by name: `tools/list` names and boolean hints, handler-matched annotation table, unknown-tool `-32602`, and `run_tool` dispatch to the matching SyncDok API call (plus the empty-ack no-op).
+
 ## [0.3.0] - 2026-12-24
 
 - RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).

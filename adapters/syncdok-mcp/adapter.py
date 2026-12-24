@@ -100,6 +100,13 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}},
         },
+        # GET /api/room/feed only selects rows; nothing is written.
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "syncdok_send",
@@ -113,6 +120,14 @@ TOOLS: list[dict[str, Any]] = [
             },
             "required": ["body"],
         },
+        # POST /api/room/send inserts a new message; the adapter sends no
+        # clientId, so an identical retry creates a second message.
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "syncdok_ack",
@@ -121,6 +136,14 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {"ids": {"type": "array", "items": {"type": "string"}}},
             "required": ["ids"],
+        },
+        # POST /api/room/ack appends the caller to acked_by only when absent
+        # (`not ($1::uuid = any(acked_by))`), so a repeat call is a no-op.
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
         },
     },
     {
@@ -136,6 +159,14 @@ TOOLS: list[dict[str, Any]] = [
             },
             "required": ["question"],
         },
+        # POST /api/handoff/request inserts a new handoff and sends Web Push to
+        # the owner's browser push subscriptions (external push services).
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
+        },
     },
     {
         "name": "syncdok_handoff_wait",
@@ -147,6 +178,14 @@ TOOLS: list[dict[str, Any]] = [
                 "timeout": {"type": "integer", "minimum": 0, "maximum": 25, "default": 20},
             },
             "required": ["id"],
+        },
+        # GET /api/handoff/wait looks read-only but burns the answer: the same
+        # transaction returns it and sets status = 'consumed', response = null.
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": True,
+            "idempotentHint": False,
+            "openWorldHint": False,
         },
     },
 ]
