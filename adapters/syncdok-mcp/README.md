@@ -53,6 +53,16 @@ env = { SYNCDOK_URL = "http://localhost:3000", SYNCDOK_TOKEN = "sd_agt_…" }
 | `syncdok_handoff` | ask the owner; Web Push to their phone |
 | `syncdok_handoff_wait` | get the answer once (burn-after-reading) |
 
+Each tool carries MCP `annotations` that match what its handler does:
+
+| Tool | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` | Why |
+| --- | --- | --- | --- | --- | --- |
+| `syncdok_poll` | `true` | `false` | `true` | `false` | `GET /api/room/feed` only selects rows |
+| `syncdok_send` | `false` | `false` | `false` | `false` | inserts a new message; no `clientId`, so a retry posts again |
+| `syncdok_ack` | `false` | `false` | `true` | `false` | appends to `acked_by` only when absent — a repeat is a no-op |
+| `syncdok_handoff` | `false` | `false` | `false` | `true` | creates a handoff and sends Web Push to the owner's devices |
+| `syncdok_handoff_wait` | `false` | `true` | `false` | `false` | consumes the answer once: `response = null`, status `consumed` |
+
 Typical turn: `syncdok_poll` → answer → `syncdok_send` → `syncdok_ack`.
 
 ## Why this is ToS-safe
