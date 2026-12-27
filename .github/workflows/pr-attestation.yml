@@ -1,0 +1,89 @@
+# Sysruna/syncdok — .github/workflows/pr-attestation.yml
+#
+# Checks whether a pull request that touches adapter files (`adapters/`) ticks the
+# "Human Verification Attestation" checkbox in its description.
+#
+# Self-contained on purpose: it works before the shared reusable workflow in
+# Sysruna/.github lands. Once
+# Sysruna/.github/.github/workflows/reusable-pr-attestation.yml is merged, this
+# workflow can be swapped for a thin `uses:` caller with the same inputs
+# (paths_regex, checkbox_label, na_message) and this job's name kept identical.
+#
+# Safety
+# - Triggers on `pull_request` only (never `pull_request_target`).
+# - No `on.pull_request.paths` filter: a required check skipped by a path filter
+#   stays pending forever. The job always runs and passes with "N/A ..." when no
+#   changed file matches PATHS_REGEX.
+# - Fork-safe: no checkout, no untrusted code execution, and the PR body is
+#   passed through an env variable instead of `${{ }}` interpolation in the script.
+name: PR Attestation check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  attestation:
+    name: Verify Human Verification Attestation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check changed paths and attestation checkbox
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PATHS_REGEX: '^adapters/'
+          CHECKBOX_LABEL: 'Human Verification Attestation'
+          NA_MESSAGE: 'N/A — no adapter files changed; attestation not required for tooling/docs PRs.'
+        run: |
+          set -euo pipefail
+
+          changed="$(mktemp)"
+          body="$(mktemp)"
+          trap 'rm -f "$changed" "$body"' EXIT
+
+          # 1. Changed files of this pull request (paginated; read-only token is enough).
+          page=1
+          while :; do
+            resp="$(curl -fsSL --retry 3 --retry-delay 2 \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100&page=${page}")"
+            count="$(printf '%s' "$resp" | python3 -c 'import json, sys; print(len(json.load(sys.stdin)))')"
+            printf '%s' "$resp" | python3 -c 'import json, sys; [print(item["filename"]) for item in json.load(sys.stdin)]' >> "$changed"
+            if [ "$count" -lt 100 ]; then break; fi
+            page=$((page + 1))
+            if [ "$page" -gt 30 ]; then
+              echo "::warning::Changed-file listing stopped at 3000 entries (GitHub API limit)."
+              break
+            fi
+          done
+
+          # 2. Path filter: only pull requests that touch a target path need the attestation.
+          if [ -n "${PATHS_REGEX}" ]; then
+            if ! grep -Eq -- "${PATHS_REGEX}" "$changed"; then
+              echo "${NA_MESSAGE}"
+              exit 0
+            fi
+            echo "Target paths changed (paths_regex: ${PATHS_REGEX}):"
+            grep -E -- "${PATHS_REGEX}" "$changed" | sed 's/^/  - /'
+          else
+            echo "No paths_regex configured; the attestation is required for every pull request."
+          fi
+
+          # 3. The attestation checkbox must be ticked in the PR description.
+          printf '%s\n' "${PR_BODY:-}" > "$body"
+          label_re="$(printf '%s' "${CHECKBOX_LABEL}" | sed -E 's/[][\.^$*+?(){}|\\]/\\&/g')"
+          if grep -Eqi "^[[:space:]]*-[[:space:]]*\[x\][[:space:]]*\*\*${label_re}" "$body"; then
+            echo "ok: '${CHECKBOX_LABEL}' is checked in the pull request description."
+            exit 0
+          fi
+
+          echo "::error::'${CHECKBOX_LABEL}' is not checked in the pull request description. Verify the changed entries against their primary sources, then tick the checkbox in the PR description (editing the description re-runs this check)."
+          exit 1
