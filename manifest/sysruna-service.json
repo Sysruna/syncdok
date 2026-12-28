@@ -1,0 +1,35 @@
+{
+  "name": "syncdok",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/syncdok@0.3.0",
+  "version": "0.3.0",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "orchestration",
+  "repository": "https://github.com/Sysruna/syncdok",
+  "homepage": "https://www.sysruna.com/oss/syncdok",
+  "license": "Apache-2.0",
+  "summary": "ToS-safe multi-agent docking hub uniting MCP, BYOK, local, and webhook agents with Invite & Approval auth, burn-on-read handoffs, RFC-001 multi-room SSE, and stateless onboarding recommendation.",
+  "interfaces": [
+    "http",
+    "mcp",
+    "sse"
+  ],
+  "healthPath": "/api/health",
+  "llmsPath": "/llms.txt",
+  "onboardingCapabilitiesPath": "/api/onboarding/capabilities",
+  "onboardingRecommendPath": "/api/onboarding/recommend",
+  "authModes": [
+    "bearer",
+    "invite-approval",
+    "oauth-mcp",
+    "byok-api",
+    "webhook"
+  ],
+  "mcpTools": [
+    "syncdok_poll",
+    "syncdok_send",
+    "syncdok_ack",
+    "syncdok_handoff"
+  ]
+}

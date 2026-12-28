@@ -290,3 +290,18 @@ without an origin check, is not merged.
 | feed page | 200 messages |
 | handoff long-poll | 25 seconds |
 | push devices | 10 |
+
+---
+
+## Pre-Auth Agent Onboarding Recommendation (Stateless, Zero-DB)
+
+Unauthenticated read-only endpoints derived directly from `adapters/*/manifest.json`:
+
+### `GET /api/onboarding/capabilities`
+Returns live v1 transports (`mcp`, `http-v1`, `handoff-burn-on-read`), `v2/*` route maturity (`live_preview` for `/api/v2/pulse` and `/api/v2/claim`; `spec_only` for `/api/v2/login`), ToS tier definitions (`0=blocked`, `1=safe`, `2=local-cli-with-fallback`), and bundled adapter manifests (excluding `_template`).
+
+### `POST /api/onboarding/recommend`
+Accepts a capability declaration (`supportsMcpStdio`, `supportsHttpOutbound`, `canRunLocalCli`, `authMode`, optional `localModelsAvailable`, `hasByokApiKey`, `preferredAdapter`; schema in `schemas/onboarding-recommend.schema.json`).
+
+- **Tier 0 (`browser-cookie`, `session-scrape`, `oauth-proxy`)**: returns **`403`** with `application/problem+json` (`type: "urn:x-sysruna:problem:syncdok/tos-blocked-auth-mode"`, `retryable: false`, `trace_id`, `compliantAlternatives`).
+- **Tier 1 / Tier 2**: returns **`200`** with `recommendedAdapter`, `tosTier`, `fallbackAdapter` (required when `tosTier === 2`), `onboardingSteps` (exact Invite & Approval flow using `POST /api/auth/register` + `inviteKey`), `configSnippet`, `constraints`, and `reason`.

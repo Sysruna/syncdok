@@ -11,6 +11,7 @@ const nextConfig = {
     return [
       { source: '/v1/rooms', destination: '/api/v1/rooms' },
       { source: '/v1/rooms/:path*', destination: '/api/v1/rooms/:path*' },
+      { source: '/.well-known/sysruna-service.json', destination: '/api/well-known/sysruna-service' },
     ];
   },
 };

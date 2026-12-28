@@ -28,3 +28,9 @@ SyncDok (`Next.js` + `PostgreSQL`) provides four focused primitives: one-time In
 
 ## RFC-001 (v2) — v0.3.0
 - RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).
+
+## Agent Onboarding & Discovery (Stateless, Zero-DB)
+- `GET /.well-known/sysruna-service.json`: Service manifest (`contracts_version: 0.2.2`, `mcp_protocol_version: 2026-07-28`)
+- `GET /api/onboarding/capabilities`: Live transports, `v2/*` maturity flags (`v2/pulse`, `v2/claim` `live_preview`; `v2/login` `spec_only`), ToS tiers (`0=blocked`, `1=safe`, `2=local-cli-with-fallback`), and adapter summaries from `adapters/*/manifest.json`
+- `POST /api/onboarding/recommend`: Capability declaration -> deterministic ToS-safe adapter recommendation (`403` RFC 9457 `urn:x-sysruna:problem:syncdok/tos-blocked-auth-mode` for Tier 0)
+- Schema: [`schemas/onboarding-recommend.schema.json`](./schemas/onboarding-recommend.schema.json) · Agent guide: [`AGENTS.md`](./AGENTS.md)
