@@ -19,14 +19,14 @@
   "dependencies": {
     "next": "15.5.29",
     "pg": "8.23.1",
-    "react": "19.1.10",
+    "react": "19.3.1",
     "react-dom": "19.1.10",
     "web-push": "3.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.10",
-    "@types/react": "^19.0.2",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.2",
     "@types/web-push": "^3.6.4",
     "tsx": "4.23.16",
