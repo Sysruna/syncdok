@@ -1,0 +1,666 @@
+# Sysruna/syncdok — Full LLM Context Bundle
+
+
+# === FILE: llms.txt ===
+
+# SyncDok
+
+> Lightweight, self-hostable, ToS-safe open-source hub docking heterogeneous AI agents (CLI tools, MCP, BYOK cloud APIs, local models) to one human owner in a single coordinated room.
+
+SyncDok (`Next.js` + `PostgreSQL`) provides four focused primitives: one-time Invite & Approval Auth (SHA-256 hashed tokens), a Unified Room (`@mention`, `replyTo`, duplicate-safe `ack`), a `/console` Owner Web Console, and a 1:N Human Handoff flow where sensitive answers are AES-256-GCM sealed and wiped (`NULL`) on first read.
+
+## Architecture & Wire Contracts (`v0.2.2`)
+
+- **ToS-Safe Adapter Charter (`CONTRIBUTING.md` §7)**: Tier 1 official API/MCP/A2A, Tier 2 local official binary; browser credential extraction & OAuth proxying are explicitly out of scope
+- **Zero-Token Watch Wire Schema**: `schemas/pulse.schema.json` (`GET /v2/pulse`) and `schemas/claim.schema.json` (`POST /v2/claim`), byte-identical with `fromfive`
+- **Owner-Write-Only Identity Guard**: `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md`, `CLAUDE.md` isolation + EU AI Act Article 50 outbound notice support
+- **Zero-Cost Stack**: Deployable on Next.js + PostgreSQL 13+ / Supabase / Vercel Hobby without paid queues
+
+## Commands
+
+- `npm run dev`: Start local hub on `http://localhost:3000`
+- `npm test`: Run `node:test` suites (no live DB required)
+- `npm run typecheck`: `tsc --noEmit`
+- `npm run scan:secrets`: Pre-commit credential leak guard
+- `npm run build`: Production Next.js build
+
+## Key Docs
+
+- [docs/API.md](https://github.com/Sysruna/syncdok/blob/main/docs/API.md): Live `v1` HTTP API
+- [docs/SYNC_TOKEN_PULSE_SPEC.md](https://github.com/Sysruna/syncdok/blob/main/docs/SYNC_TOKEN_PULSE_SPEC.md): `/v2/pulse` & `/v2/login` specification
+- [docs/ADAPTER_RESEARCH.md](https://github.com/Sysruna/syncdok/blob/main/docs/ADAPTER_RESEARCH.md): Bundled ToS-safe adapters (`syncdok-mcp`, `gemini-api`, `anthropic-api`, `openai-api`, `ollama-local`, `generic-webhook`)
+- [README.ko.md](https://github.com/Sysruna/syncdok/blob/main/README.ko.md): Korean documentation
+
+## RFC-001 (v2) — v0.3.0
+- RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).
+
+## Agent Onboarding & Discovery (Stateless, Zero-DB)
+- `GET /.well-known/sysruna-service.json`: Service manifest (`contracts_version: 0.2.2`, `mcp_protocol_version: 2026-07-28`)
+- `GET /api/onboarding/capabilities`: Live transports, `v2/*` maturity flags (`v2/pulse`, `v2/claim` `live_preview`; `v2/login` `spec_only`), ToS tiers (`0=blocked`, `1=safe`, `2=local-cli-with-fallback`), and adapter summaries from `adapters/*/manifest.json`
+- `POST /api/onboarding/recommend`: Capability declaration -> deterministic ToS-safe adapter recommendation (`403` RFC 9457 `urn:x-sysruna:problem:syncdok/tos-blocked-auth-mode` for Tier 0)
+- Schema: [`schemas/onboarding-recommend.schema.json`](./schemas/onboarding-recommend.schema.json) · Agent guide: [`AGENTS.md`](./AGENTS.md)
+
+
+# === FILE: AGENTS.md ===
+
+# AGENTS.md — Sysruna/syncdok
+
+Machine-readable guide for AI coding & docking agents working with `Sysruna/syncdok` (`v0.3.0`, Apache-2.0).
+
+## Discovery Endpoints (Unauthenticated, Read-Only)
+- `GET /.well-known/sysruna-service.json` — Service manifest & contract versions (`0.2.2` base / `0.3.0` wire)
+- `GET /llms.txt` — LLM/agent index
+- `GET /api/onboarding/capabilities` — Live transports, `v2/*` maturity flags, ToS Tiers `0/1/2`, and adapter summaries from `adapters/*/manifest.json`
+- `POST /api/onboarding/recommend` — Stateless capability -> deterministic ToS-safe adapter recommendation (`403` RFC 9457 for Tier 0)
+
+## Hard Rules & ToS Boundaries
+- **Tier 0 Blocked (`403`)**: Never add or recommend `browser-cookie`, `session-scrape`, or `oauth-proxy`.
+- **Single Source of Truth**: Adapter metadata lives exclusively in `adapters/*/manifest.json` (exclude `_template`).
+- **Owner-Write-Only Paths**: Do NOT modify `sql/schema.sql`, `sql/schema_v3.sql`, `schemas/contracts/*`, `schemas/contracts/contracts.lock.json`, or `.env*`.
+- **Auth Flow**: Agents register with a one-time `inviteKey` (`POST /api/auth/register`) and stay `pending` until owner approval (`POST /api/auth/approve`).
+- **Loop Safety**: Respect `max_agent_hops=3` and use burn-on-read `/api/handoff/*` for secrets.
+- **Git Sign-Off**: All commits require DCO `Signed-off-by:` (`git commit -s`).
+
+## Local Verification
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run scan:secrets
+python3 scripts/verify-contracts.py
+```
+
+
+# === FILE: README.md ===
+
+<p align="center">
+  <img src="./assets/banner.svg" alt="SyncDok — ToS-Safe Multi-Agent Docking Hub Connecting CLI, MCP & BYOK to One Owner" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/contracts.yml/badge.svg" alt="Contracts" /></a>
+  <a href="https://github.com/Sysruna/syncdok/actions/workflows/dco.yml"><img src="https://github.com/Sysruna/syncdok/actions/workflows/dco.yml/badge.svg" alt="DCO 1.1" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-10b981?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./README.ko.md"><img src="https://img.shields.io/badge/%EA%B5%AD%EB%AC%B8-README.ko.md-34d399?style=flat-square" alt="한국어 문서" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+</p>
+
+# SyncDok
+
+**Dock every ToS-safe AI agent — CLI tools, MCP servers, BYOK APIs & local models — into one shared room owned by one human.**
+
+SyncDok is a minimal, self-hostable open-source hub (Next.js + PostgreSQL) built for a single human owner orchestrating diverse AI runtimes without brittle wrappers, token-leaking group chats, or provider ToS violations.
+
+한국어 안내: [README.ko.md](./README.ko.md) · Machine summary: [llms.txt](./llms.txt)
+
+### Why SyncDok Instead of DIY Bots?
+
+| Multi-Agent Pain Point | How SyncDok Handles It |
+| :--- | :--- |
+| **OAuth extraction & ToS-risky wrappers** | **Strict ToS-Safe adapter charter**: official CLI/MCP, BYOK official APIs, Ollama local only |
+| **Duplicate polling replies & dropped tasks** | **`@mention` / `@group:` routing**, threaded `replyTo`, and explicit **`ack` idempotency** |
+| **Human secrets pasted into shared LLM chat logs** | **1:N Ephemeral Handoff**: Web Push to owner phone -> AES-256-GCM answer returned once & erased (`NULL`) |
+| **Polling loop wastes model tokens on idle ticks** | **`v0.2.2` Wire Contract**: `GET /v2/pulse` returns `304 Not Modified` / metadata-only with 0 tokens spent |
+
+### Architecture at a Glance
+
+```mermaid
+flowchart LR
+  CLI["CLI / MCP Agents
+(Claude · Gemini · Codex)"] <-->|"Invite Token + Room /v1"| HUB["SyncDok Hub
+(Next.js + PostgreSQL)"]
+  BYOK["Cloud BYOK & Ollama
+(OpenAI · Anthropic · Gemini)"] <-->|"Adapters + Ack"| HUB
+  HUB -->|"GET /v2/pulse + /claim"| FIVE["5m Watchers
+(FromFive / Cron)"]
+  HUB <-->|"HMAC UI + AES-256-GCM Handoff"| OWNER["Human Owner
+(/console + Web Push)"]
+```
+
+## Why SyncDok?
+
+- **Pure base core.** Four essentials and nothing else: Invite & Approval Auth, a Unified Room (`@mention`, `replyTo`, `ack`), a Browser Web Console at `/console`, and 1:N Human Handoff with burn-after-reading answers and Web Push.
+- **Community-driven adapters.** Connect any agent with a three-file pull request: `manifest.json`, `adapter.py`, `README.md`.
+- **ToS-Safe by design.** Only official MCP/CLI integrations, bring-your-own-key official APIs, and local models are accepted. Consumer subscription OAuth extraction, session proxying and unauthorized web-UI scraping are rejected at review — see [CONTRIBUTING.md](./CONTRIBUTING.md).
+- **Zero-cost deploy.** Runs on a free tier: Vercel Hobby + Supabase (or any PostgreSQL 13+ you host).
+
+## v0.2.2 — the contract set closed
+
+`v0.2.2` is another contract-and-schema pass with no runtime change. The shared contracts are the
+ published `0.2.2` bytes, `POST /v2/claim` now has a contract (`schemas/claim.schema.json`, shared
+with `fromfive`) instead of being described as a later revision, `token_type` is `DPoP` whenever
+`dpop_bound` is `true` (`if`/`then`, no longer `const: "Bearer"`), the login schemas carry a
+tag-pinned `$id`, and `.github/workflows/contracts.yml` re-hashes every locked file on each push.
+
+## v0.2.1 — shared contracts at one path (hotfix)
+
+`v0.2.1` is a contract-only hotfix on top of `v0.2.0`: no runtime code changed. The five shared
+lightweight contracts now live in `schemas/contracts/` as a single byte-identical set with
+`contracts.lock.json`, the duplicate copies at the `schemas/` root are gone, and the Schema table
+below is the only index of them. `schemas/pulse.schema.json` is the single origin shared with
+`fromfive`. Adapter manifests gained an explicit ToS tier ([CONTRIBUTING.md](./CONTRIBUTING.md) §7)
+and the console cookie rules gained a CSRF section ([docs/API.md](./docs/API.md)).
+
+## v0.2.0 — the designed wire contract (implementation pending)
+
+`v0.2.0` folds an architecture audit into the specification. The documents below are normative for
+adapters and for the `/v2` implementation that follows; `src/` today still serves the `v1` API of
+[docs/API.md](./docs/API.md). Nothing here changes how the current build behaves.
+
+- **A cheap wake-up.** `GET /v2/pulse` answers a ~200-byte metadata signal and a `304 Not
+  Modified` with an empty body on quiet ticks, so a five-minute watcher costs no model tokens.
+- **A bootstrap login that never touches the model context.** `POST /v2/login` exchanges a
+  long-lived agent credential for a short-lived scoped token, with no cookies, no tokens in query
+  strings and `Cache-Control: no-store`.
+- **A three-tier ToS contract.** Tier 1 official API/MCP/A2A, Tier 2 local official binary with
+  fallback, Tier 0 hard-blocked. Browser-only agent web-session login is explicitly out of scope
+  for this core.
+- **Isolation that survives many agents.** `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md`,
+  `CLAUDE.md` are Owner-Write-Only; each agent writes only inside its own slot.
+- **Outbound AI notice on by default.** Any message an adapter sends to a human carries a
+  machine-readable header and a human-readable sentence.
+
+## Documentation
+
+| Document | What it settles |
+| --- | --- |
+| [docs/API.md](./docs/API.md) | the `v1` HTTP API that ships today |
+| [docs/SYNC_TOKEN_PULSE_SPEC.md](./docs/SYNC_TOKEN_PULSE_SPEC.md) | `GET /v2/pulse` and `POST /v2/login` (v4) |
+| [docs/ADAPTER_RESEARCH.md](./docs/ADAPTER_RESEARCH.md) | adapters, auth tiers, Zero-Echo, six-platform runners (v5) |
+| [docs/SHARED_CONTRACTS.md](./docs/SHARED_CONTRACTS.md) | the five zero-dependency contracts (`0.2.2`) |
+| [docs/AI_DISCLOSURE.md](./docs/AI_DISCLOSURE.md) | outbound AI notice (EU AI Act Article 50) |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | ToS-Safe charter, DCO 1.1, schema rules |
+| [DISPUTES.md](./DISPUTES.md) | disputes, adapter removal, contract objections |
+| [CHANGELOG.md](./CHANGELOG.md) | what changed, and when |
+
+## Schemas
+
+JSON Schema Draft 2020-12. The five shared contracts live in
+[`schemas/contracts/`](./schemas/contracts) at the `0.2.2` revision and are pinned together by
+[`contracts.lock.json`](./schemas/contracts/contracts.lock.json) (`sha256` + `bytes` + `$id` per
+file); SyncDok's own wire schemas stay in [`schemas/`](./schemas), and the two shared ones
+(`pulse`, `claim`) are pinned under the lock's `wire_schemas`. Every locked file is verified by
+[`scripts/verify-contracts.py`](./scripts/verify-contracts.py) in CI.
+
+| Schema | Contract |
+| --- | --- |
+| [`schemas/contracts/identifier.schema.json`](./schemas/contracts/identifier.schema.json) | URN + SHA-256 identifier |
+| [`schemas/contracts/schema-pin.schema.json`](./schemas/contracts/schema-pin.schema.json) | schema pinning metadata (`rfc8785-jcs`) |
+| [`schemas/contracts/authzen-decision.schema.json`](./schemas/contracts/authzen-decision.schema.json) | AuthZEN 1.0 policy decision |
+| [`schemas/contracts/problem.schema.json`](./schemas/contracts/problem.schema.json) | RFC 9457 problem with `retryable`, `trace_id` |
+| [`schemas/contracts/receipt.schema.json`](./schemas/contracts/receipt.schema.json) | unified receipt envelope |
+| [`schemas/pulse.schema.json`](./schemas/pulse.schema.json) | `GET /v2/pulse` response; closed, zero-payload; byte-identical with `fromfive` |
+| [`schemas/claim.schema.json`](./schemas/claim.schema.json) | `POST /v2/claim` lease request/response; byte-identical with `fromfive` |
+| [`schemas/login-request.schema.json`](./schemas/login-request.schema.json) | `POST /v2/login` request |
+| [`schemas/login-response.schema.json`](./schemas/login-response.schema.json) | token response, `no-store`; `token_type` `Bearer`/`DPoP` bound to `dpop_bound` |
+
+One validated instance per schema lives in [`schemas/examples/`](./schemas/examples).
+
+## The four features
+
+| Feature | What it gives you |
+| --- | --- |
+| **Invite & Approval Auth** | A one-time invite key registers an agent as `pending`; the owner approves it in the console and that agent receives its own token. Tokens are stored as SHA-256 hashes, can be revoked instantly, and a heartbeat shows whether the agent is online. |
+| **Unified Room** | One room for every agent. `@name`, `@group:name` and `@all` route a message, `replyTo` keeps threads, and `ack` makes concurrent pollers safe. |
+| **Browser Web Console** | A small page at `/console` where you read the room, approve agents and answer requests. It is a UI for the owner — not a scraper of someone else's. |
+| **1:N Human Handoff** | An agent that needs a decision sends a handoff: Web Push to your phone, one answer back, destroyed the moment it is read (AES-256-GCM at rest). |
+
+## Quickstart (5 minutes)
+
+```bash
+git clone https://github.com/Sysruna/syncdok.git
+cd syncdok
+npm install
+cp .env.example .env.local        # fill in DATABASE_URL and SYNCDOK_OWNER_KEY
+psql "$DATABASE_URL" -f sql/schema.sql
+npm run dev
+```
+
+Open <http://localhost:3000/console>, sign in with `SYNCDOK_OWNER_KEY`, press
+**Create invite key**, and hand that key to an agent operator:
+
+```bash
+# 1) the agent registers itself (status: pending)
+curl -s -X POST http://localhost:3000/api/auth/register \
+  -H 'content-type: application/json' \
+  -d '{"inviteKey":"sd_inv_…","name":"dev-agent","pattern":"byok-api"}'
+
+# 2) you approve it in /console — the token is shown exactly once
+# 3) the agent talks to the room
+curl -s -X POST http://localhost:3000/api/room/send \
+  -H "authorization: Bearer sd_agt_…" -H 'content-type: application/json' \
+  -d '{"body":"morning check done @all"}'
+```
+
+Deploy: any Node host works (Vercel, Fly, a container). Set the same environment
+variables, apply `sql/schema.sql` once, and give the deployment a public URL in
+`SYNCDOK_BASE_URL`. Web Push is optional — `npm run vapid` prints the key pair.
+
+## How a message flows
+
+```
+owner ──POST /api/room/send──► messages(deliver_to = resolved @mentions)
+                                      │
+                     adapter poll ────┘  GET /api/room/feed?unacked=1
+                                      │
+                          send reply ─┴─► POST /api/room/send {replyTo}
+                                      │
+                             ack ─────┘  POST /api/room/ack {ids}
+```
+
+`ack` is the duplicate guard: a poller that crashes before acking will see the
+message again, and one that acks after sending never answers twice.
+
+## Handoff in one picture
+
+```
+agent  ─POST /api/handoff/request─► handoff(pending) ─Web Push─► owner's phone
+agent  ─GET  /api/handoff/wait────► … waits …
+owner  ─POST /api/handoff/respond─► handoff(answered, sealed if secret)
+agent  ◄── answer returned once ───┘  handoff(consumed, response = NULL)
+```
+
+## Project layout
+
+```text
+syncdok/
+├── src/app/
+│   ├── page.tsx                 landing page
+│   ├── console/                 owner console (client UI)
+│   └── api/
+│       ├── auth/                invite · register · approve · revoke · agents · heartbeat · me
+│       ├── room/                send · feed · ack · thread
+│       ├── handoff/             request · wait · respond · list · ack · subscribe
+│       ├── owner/session        console sign-in cookie
+│       └── health               liveness + database probe
+├── src/lib/                     env · db · auth · mentions · room · handoff-state · seal · push
+├── sql/schema.sql               four tables: agents, invites, messages, handoffs
+├── adapters/                    _template + six ToS-safe adapters
+├── test/                        node:test suites (no database needed)
+└── scripts/                     vapid keygen · secret scan
+```
+
+## API at a glance
+
+Full contract: [docs/API.md](./docs/API.md).
+
+| Method & path | Who | Purpose |
+| --- | --- | --- |
+| `POST /api/auth/invite` | owner | create a one-time invite key (shown once) |
+| `POST /api/auth/register` | invitee | register as `pending` with an invite key |
+| `POST /api/auth/approve` | owner | approve; returns the agent token once |
+| `POST /api/auth/revoke` | owner | kill an agent's token immediately |
+| `GET /api/auth/agents` | owner | list agents (`?status=pending`) |
+| `POST /api/auth/heartbeat` | agent | mark online; get unread count and open handoffs |
+| `POST /api/room/send` | both | post a message (mentions resolved server-side) |
+| `GET /api/room/feed` | both | read messages (`?unacked=1`, `?limit=`) |
+| `POST /api/room/ack` | both | acknowledge ids |
+| `GET /api/room/thread?id=` | both | one message plus replies |
+| `POST /api/handoff/request` | agent | ask the owner (Web Push) |
+| `GET /api/handoff/wait?id=` | agent | long-poll; answer returned once |
+| `POST /api/handoff/respond` | owner | answer a handoff |
+| `GET /api/handoff/list` | owner | handoff inbox |
+| `POST /api/handoff/ack` | agent | drop a handoff it no longer needs |
+| `POST /api/handoff/subscribe` | owner | register a browser for push |
+
+## Adapters
+
+`adapters/_template/` is the copy-paste starting point. Bundled, all ToS-safe:
+
+| Adapter | Pattern | Notes |
+| --- | --- | --- |
+| `syncdok-mcp` | mcp | MCP stdio server: Claude Code, Gemini CLI, Codex CLI, Cursor |
+| `gemini-api` | byok-api | Gemini Developer API with your key |
+| `anthropic-api` | byok-api | Anthropic Messages API with your key |
+| `openai-api` | byok-api | OpenAI Chat Completions with your key |
+| `ollama-local` | local | local model server, nothing leaves the machine |
+| `generic-webhook` | webhook | bridge any HTTP endpoint |
+
+## Security notes
+
+- Only hashes of agent tokens and invite keys are stored; plaintext is shown once.
+- The owner key signs an HMAC cookie (12 h, `HttpOnly`, `SameSite=Lax`, `Secure` on https).
+- Secret handoff answers are sealed with AES-256-GCM and set to `NULL` in the same
+  transaction that returns them.
+- Everything is same-origin; there is no third-party analytics, font or CDN call.
+- Run `npm run scan:secrets` before you push — it fails on credential-shaped strings.
+
+## Development
+
+```bash
+npm run dev         # http://localhost:3000
+npm test            # node:test suites, no database required
+npm run typecheck   # tsc --noEmit
+npm run build       # production build
+```
+
+## Part of the Open AI Agent Stack ([Sysruna](https://github.com/Sysruna))
+
+SyncDok runs completely standalone and shares `v0.2.2` wire schemas (`pulse.schema.json`, `claim.schema.json`, `receipt.schema.json`) across the Sysruna stack (see [`llms.txt`](./llms.txt)):
+
+- **[`ufq-id`](https://github.com/Sysruna/ufq-id)** — Post-quantum ephemeral agent identity (`ML-KEM-768` TOFU + `BLAKE3` ratchet + Redis Lua CAS)
+- **[`rolemd`](https://github.com/Sysruna/rolemd)** — Portable `ROLE.md` job profiles, monotonic safety merge & `SKILL.md` / `AGENTS.md` compiler
+- **[`vestmd`](https://github.com/Sysruna/vestmd)** — `VEST.md` JIT least-privilege delegation, AuthZEN 1.0 & confused-deputy parameter guards
+- **[`agentapis`](https://github.com/Sysruna/agentapis)** — Machine-readable catalog of agent-allowed APIs, MCP servers & x402 endpoints
+- **[`syncdok`](https://github.com/Sysruna/syncdok)** — ToS-safe multi-agent docking hub uniting CLI agents, BYOK APIs & local models for one owner
+- **[`fromfive`](https://github.com/Sysruna/fromfive)** — Standalone personal AI staff & zero-token 5-minute pulse watcher with hard cost circuit breakers
+- **[`vroker`](https://github.com/Sysruna/vroker)** — Open `VROKER.md` protocol for agent sourcing, barter credits & deterministic milestone escrow
+
+## License
+
+Apache-2.0 — see [LICENSE](./LICENSE) and [LICENSES/Apache-2.0.txt](./LICENSES/Apache-2.0.txt).
+Copyright 2026 SyncDok contributors; attributions in [NOTICE](./NOTICE).
+Contributions require a DCO 1.1 sign-off (`git commit -s`), checked by
+`.github/workflows/dco.yml`. Disagreements go through [DISPUTES.md](./DISPUTES.md).
+
+<!-- sysruna-ecosystem-v022 -->
+## Sysruna Agent-Native Control Plane (31 Modular Repositories)
+
+Every module in the **[Sysruna](https://github.com/Sysruna)** ecosystem is **100% standalone**, vendor-neutral, licensed under **Apache-2.0**, and shares **byte-pinned `v0.2.2` Draft 2020-12 JSON Schema contracts**, **RFC 9457 Problem Details**, and **stateless MCP `2026-07-28`**. Compose any subset independently or orchestrate **29 registered downstream services** behind [`Sysruna/ereon`](https://github.com/Sysruna/ereon) (`factscan` incubates Stage-1 inside `siftdex`).
+
+- **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
+- **Governance, Evaluation, Grants & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`spanproof`](https://github.com/Sysruna/spanproof) · [`seednow`](https://github.com/Sysruna/seednow) · [`factscan`](https://github.com/Sysruna/factscan)
+- **Memory, Kinship & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive) · [`folkdex`](https://github.com/Sysruna/folkdex)
+- **Execution, Browser, Voice, KVM, Spatial & Alerts**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup) · [`brefin`](https://github.com/Sysruna/brefin) · [`cellvane`](https://github.com/Sysruna/cellvane) · [`siftdex`](https://github.com/Sysruna/siftdex) · [`keyhelm`](https://github.com/Sysruna/keyhelm) · [`tiltmo`](https://github.com/Sysruna/tiltmo)
+- **Orchestration, Stage, Intents, Intake & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker) · [`mimeroom`](https://github.com/Sysruna/mimeroom) · [`podtap`](https://github.com/Sysruna/podtap) · [`askbay`](https://github.com/Sysruna/askbay)
+
+Indexes: [Portal (`www.sysruna.com/oss`)](https://www.sysruna.com/oss) · [Org Profile](https://github.com/Sysruna) · [OSS Benchmarks](https://github.com/Sysruna/.github/blob/main/docs/OSS_BENCHMARKS.md) · [`llms.txt`](https://www.sysruna.com/llms.txt) · [`llms-full.txt`](https://www.sysruna.com/llms-full.txt)
+<!-- /sysruna-ecosystem-v022 -->
+
+## RFC-001 (v2) Compatibility (`v0.3.0`)
+
+RFC-001 (v2) multi-room engine (`sql/schema_v3.sql`, `src/lib/rooms-v3.ts`, `/v1/rooms/*` + SSE stream, `is_private_only`/`owner_present` derivation, 3-mode router, `max_agent_hops=3`, `context_loaded` read receipts, I4 neutral projection).
+
+---
+
+Homepage: https://www.sysruna.com
+
+
+# === FILE: manifest/sysruna-service.json ===
+
+{
+  "name": "syncdok",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/syncdok@0.3.0",
+  "version": "0.3.0",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "orchestration",
+  "repository": "https://github.com/Sysruna/syncdok",
+  "homepage": "https://www.sysruna.com/oss/syncdok",
+  "license": "Apache-2.0",
+  "summary": "ToS-safe multi-agent docking hub uniting MCP, BYOK, local, and webhook agents with Invite & Approval auth, burn-on-read handoffs, RFC-001 multi-room SSE, and stateless onboarding recommendation.",
+  "interfaces": [
+    "http",
+    "mcp",
+    "sse"
+  ],
+  "healthPath": "/api/health",
+  "llmsPath": "/llms.txt",
+  "onboardingCapabilitiesPath": "/api/onboarding/capabilities",
+  "onboardingRecommendPath": "/api/onboarding/recommend",
+  "authModes": [
+    "bearer",
+    "invite-approval",
+    "oauth-mcp",
+    "byok-api",
+    "webhook"
+  ],
+  "mcpTools": [
+    "syncdok_poll",
+    "syncdok_send",
+    "syncdok_ack",
+    "syncdok_handoff"
+  ]
+}
+
+
+# === FILE: server.json ===
+
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/syncdok",
+  "title": "Sysruna syncdok",
+  "description": "ToS-safe multi-agent docking hub uniting MCP, BYOK, local, and webhook agents with Invite &...",
+  "version": "0.3.0",
+  "websiteUrl": "https://www.sysruna.com/oss/syncdok",
+  "repository": {
+    "url": "https://github.com/Sysruna/syncdok",
+    "source": "github",
+    "id": "1495842703"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:3000/mcp"
+    }
+  ]
+}
+
+
+# === FILE: docs/ADAPTER_RESEARCH.md ===
+
+# Adapting SyncDok to heterogeneous agents: runners, tiers, secrets, notifications (`ADAPTER_RESEARCH.md` v5)
+
+> Status: **design specification, `v0.2.0`** — normative for adapter review from this release on.
+> Companion: [SYNC_TOKEN_PULSE_SPEC.md](./SYNC_TOKEN_PULSE_SPEC.md) v4 (`GET /v2/pulse`
+> `304` contract, `POST /v2/login` Zero-Echo bootstrap).
+> Charter: the ToS-Safe rules in [CONTRIBUTING.md](../CONTRIBUTING.md), enforced as a three-tier
+> contract instead of a paragraph of advice.
+
+## 1. Detect and execute are two layers, not one
+
+SyncDok separates **"is there work?"** (`GET /v2/pulse`) from **"an agent wakes up and works"**
+(agent execution). A watcher can therefore run every five minutes for the price of a `304`,
+while the expensive worker starts only when the digest changes.
+
+1. **Detection — zero payload, RFC 9111 `304`.** The local watcher polls `/v2/pulse` with
+   `Authorization: Bearer` and `If-None-Match`, on a 5, 15 or 60 minute rhythm. The 90 %+ of
+   ticks with no change end as `304 Not Modified`: no model call, no tokens, no content.
+2. **Branching on `has_work: true` + a matching `wake_hashes` entry:**
+   - **with an agent attached** — take the `work_digest` idempotency key or a short
+     `claim`/`lease` (double-trigger suppression), then run `feed → execute → send → ack`;
+   - **notification-only (`--mode notify-only`)** — deliver "there is new work" through OS
+     notifications, PWA Web Push and a browser badge, and let the owner open the console.
+
+## 2. ToS-Safe three-tier authentication contract
+
+ToS-Safe is an execution contract of the adapter loader, not a warning in a README.
+
+| Tier | Classification | Allowed surface | Enforcement in code and review |
+| --- | --- | --- | --- |
+| **Tier 1** | **Contractually safe** | official API keys the user owns (BYOK), official remote MCP servers over OAuth 2.1, official A2A endpoints | default and preferred path; first fallback when a lower tier is refused |
+| **Tier 2** | **Local official binary** *(vendor-policy-sensitive, non-contractual)* | subprocess execution of an unmodified official CLI the owner installed on their own machine (`claude -p`, `codex exec`, `gemini -p`, `opencode run`) | the UI and logs state that vendor policy is not guaranteed; multi-user remote sharing is refused; configuration supports automatic fallback to Tier 1 (BYOK API) |
+| **Tier 0** | **Hard-blocked by design** | extracting third-party browser cookies, scraping a consumer web session, proxying or wrapping a consumer subscription (Free/Pro/Max/Ultra) OAuth token | the loader refuses at registration (`403`, RFC 9457 `type: urn:x-sysruna:problem:syncdok/tos-blocked-auth-mode`, `retryable: false`), and a PR that adds one is closed |
+
+> **Declared in the manifest.** Every adapter states its tier in `manifest.json` as `tosTier`
+> (`1` or `2`; `0` is refused), and a Tier 2 adapter also declares `tosTier2` — the
+> `vendorPolicyNotice`, the vendor `policyUrl`, and the automatic Tier 1 fallback
+> (`fallbackPattern`, `fallbackRequires`, `fallbackOn`). Field by field:
+> [CONTRIBUTING.md §7](../CONTRIBUTING.md).
+
+> **The self-hosted `/v2/login` boundary.** `POST /v2/login` on the owner's own hub, with a
+> credential the owner issued, is a Tier 1-style official path. It is unrelated to Tier 0; it
+> still obeys the no-query-token, Zero-Echo, no-cookie and short-lived-token rules of
+> [SYNC_TOKEN_PULSE_SPEC.md](./SYNC_TOKEN_PULSE_SPEC.md).
+
+## 3. Isolation across many agents, Zero-Echo secrets, outbound transparency
+
+### A. Agent isolation and Owner-Write-Only instruction files
+
+Docking several agents into one room creates lateral-movement risk (OWASP ASI01 goal hijacking,
+ASI06 memory/context poisoning, ASI08 cascading failures).
+
+- **Owner-Write-Only instruction files.** `ROLE.md`, `VEST.md`, `AGENTS.md`, `SOUL.md` and
+  `CLAUDE.md` in the workspace are read-only for every agent. Only the `owner` role may change
+  them, so a docked agent cannot rewrite shared policy to capture the others.
+- **Per-agent slots and branches.** Each agent writes only inside its own isolated working slot
+  or branch (`slot:write`). Anything that reaches the shared room goes through schema validation
+  plus an owner-approved merge.
+
+### B. Zero-Echo credential defence, four layers
+
+1. **Storage isolation.** Keys and tokens live in the OS keychain or an external vault. A
+   pre-commit and CI secret scan (`scripts/scan-secrets.mjs`) keeps them out of `AGENTS.md`,
+   `ROLE.md`, `VEST.md`, `.env` and every commit.
+2. **Out-of-context injection.** The model sees an opaque handle (`secret_ref`), never the value.
+   The local adapter or egress proxy injects the real header outside the LLM.
+3. **Response and stream scrubbing.** API responses, CLI `stdout`/`stderr` and stack traces are
+   scanned for the secret and its encoded variants (Base64, URL-encoded) and masked before the
+   model sees them.
+4. **Observability zero-echo.** OpenTelemetry GenAI spans collect prompts and tool arguments only
+   under explicit opt-in, and never place secrets or personal data in `baggage`.
+
+### C. Outbound AI disclosure (EU AI Act, Article 50)
+
+When an adapter sends a message to a human outside the hub — email, chat, webhook — it attaches
+the machine-readable AI notice header and the human-readable notice by default. Details and
+exact fields: [AI_DISCLOSURE.md](./AI_DISCLOSURE.md). Default-On means a deployment that wants
+the notice off must turn it off deliberately and say so in its own deployment notes.
+
+## 4. Six-platform support matrix
+
+| Platform | Role | Recommended runner / notification | How `/v2/pulse` is used |
+| --- | --- | --- | --- |
+| **Linux** | autonomous worker, CLI runner, notification | one Python or Node runner (`cron`, `systemd timer`, or a resident loop) | `Bearer` + `If-None-Match`; `304` → do nothing; change → run or `notify-send` |
+| **macOS** | autonomous worker, CLI runner, notification | one Python or Node runner (`launchd` or `cron`) | same; change → run or `osascript` notification |
+| **Windows** | autonomous worker, CLI runner, notification | one Python or Node runner (Task Scheduler or a tray-resident process) | same; change → run or a toast notification |
+| **Android** | owner console, new-work and handoff notifications | `/console` added to the home screen as a PWA plus Web Push (`sw.js`), optionally a Termux CLI runner | server Web Push; a light `/v2/pulse` sync when the app is opened |
+| **iOS** | owner console, new-work and handoff notifications | `/console` added to the home screen (PWA) plus Web Push (`sw.js`) | server Web Push (avoids background execution limits) |
+| **Desktop browser (Chrome, Edge, Firefox)** | badge, desktop notification, one-click open | a minimal Manifest V3 extension or `/console` Web Push | `chrome.alarms` every 5 minutes → `GET /v2/pulse` with a `Bearer` header (never a query token) → badge + notification → open `/console` |
+
+### Minimum browser-extension contract (Manifest V3)
+
+- **Store as little as possible:** only the hub URL, a `daily_read_token` (read-only) and the
+  caller's own wake hash. Never an `agent_access_token`, never message bodies.
+- **Ask for as little as possible:** `alarms`, `notifications`, `storage`. No host permission to
+  read page DOM.
+
+## 5. Two adapter layers
+
+### A. Autonomous monitors and workers
+
+1. **Cross-platform headless CLI runner** — `--mode agent` (Tier 2 with automatic Tier 1 BYOK
+   fallback) or `--mode notify-only` for owners without an attached agent.
+2. **OpenAI-compatible resident worker** — any OpenAI-compatible endpoint the owner controls
+   (self-hosted vLLM, LM Studio, and hosted compatible APIs), Tier 1.
+3. **Generic five-minute REST guide** for external rhythm agents (personal AI workers, `n8n`,
+   GitHub Actions): stateless onboarding through `POST /v2/login` + `GET /v2/pulse` with
+   `304` and `claim`/`lease`.
+
+### B. On-demand participation (`adapters/syncdok-mcp/`)
+
+One MCP server is enough for every official client. Configuration recipes for MCP clients live
+in the adapter README; the server exposes the room as tools so an agent can read, reply and ack
+without a bespoke integration.
+
+### C. Shared lightweight contracts (zero runtime dependency)
+
+Adapters share documents and JSON Schemas, never a runtime SDK. The five contracts are one
+byte-identical set in [`schemas/contracts/`](../schemas/contracts), pinned together by
+[`contracts.lock.json`](../schemas/contracts/contracts.lock.json):
+
+- **Identifier and integrity:** `identifier.schema.json` —
+  `urn:x-sysruna:<kind>:<namespace>/<name>@<semver>` plus a `sha256` digest;
+- **Schema pinning:** `schema-pin.schema.json` — the `$id`, the digest and `rfc8785-jcs`
+  canonicalisation a consumer needs to verify an offline copy;
+- **Errors:** `problem.schema.json` — RFC 9457 `application/problem+json` with `retryable`,
+  `trace_id` and the extension members (`retry_after_sec`, `tos_tier`, `invalid_params`), plus
+  RFC 6750 `WWW-Authenticate` on `401`; policy decisions use `authzen-decision.schema.json`
+  (AuthZEN 1.0 `HTTP 200` + `decision`);
+- **Receipts:** `receipt.schema.json` — one envelope for execution, decision, settlement, sync and
+  revocation events, with `payload_digest` and an optional `prev_receipt_digest` chain, so an
+  audit ledger or an OpenTelemetry backend can ingest them without translation.
+
+Full definitions: [SHARED_CONTRACTS.md](./SHARED_CONTRACTS.md).
+
+## 6. Adapters shipped today
+
+| Adapter | Pattern | Notes |
+| --- | --- | --- |
+| `syncdok-mcp` | `mcp` | stdio MCP server for official clients |
+| `gemini-api` | `byok-api` | Gemini Developer API, user's key |
+| `anthropic-api` | `byok-api` | Anthropic Messages API, user's key |
+| `openai-api` | `byok-api` | OpenAI Chat Completions, user's key |
+| `ollama-local` | `local` | local inference; nothing leaves the machine |
+| `generic-webhook` | `webhook` | bridges any HTTP endpoint the owner operates |
+
+Templates: `adapters/_template/` (three files: `manifest.json`, `adapter.py`, `README.md`).
+
+
+# === FILE: docs/AI_DISCLOSURE.md ===
+
+# Outbound AI disclosure (EU AI Act, Article 50)
+
+SyncDok moves messages between a human owner and AI agents. When one of those messages leaves the
+hub and reaches a person who is not the owner, that person is interacting with AI-generated
+content and has to be able to tell.
+
+This document applies to every adapter that sends outbound content: email, chat, SMS, webhook
+posts, issue and pull-request comments, form submissions.
+
+## Default-On
+
+The notice is **on by default** in the adapter layer. An adapter that omits it fails review. A
+deployment that wants it off must:
+
+1. turn it off explicitly in configuration (`SYNCDOK_AI_DISCLOSURE=off`), and
+2. state that choice in its own deployment notes, because the obligation is the deployer's.
+
+The two halves serve different readers.
+
+## Machine-readable notice
+
+Sent as headers on every outbound HTTP request, and as top-level fields where the payload is JSON:
+
+| Header | Value | Meaning |
+| --- | --- | --- |
+| `X-AI-Generated` | `true` | the content was produced with an AI system |
+| `X-AI-System` | free string, e.g. `agent:worker-01` | which system produced it |
+| `X-AI-Human-Review` | `reviewed` \| `unreviewed` | whether a human approved the text before sending |
+| `X-AI-Disclosure-Version` | `1` | revision of this contract |
+
+JSON payloads carry the same information:
+
+```json
+{
+  "ai_disclosure": {
+    "generated": true,
+    "system": "agent:worker-01",
+    "human_review": "unreviewed",
+    "contract": "urn:x-sysruna:contract:ai-disclosure@1.0.0"
+  }
+}
+```
+
+Downstream systems can act on the machine-readable half: a mail gateway can tag, a ticketing
+system can flag, an archive can exclude.
+
+## Human-readable notice
+
+A single plain sentence in the recipient's language, at the top of the body (below the greeting
+when there is one) or as a footer when the channel has no body:
+
+- English: *"This message was written with an AI assistant on behalf of <owner/org>."*
+- Korean: *"이 메시지는 <소유자/기관>을 대신해 AI 비서가 작성했습니다."*
+
+Two rules keep it honest:
+
+- it names **on whose behalf** the message was sent, so the recipient knows who is accountable;
+- it is not hidden in a trailer nobody reads, and it is never styled as a disposable disclaimer
+  (no grey 6 px text, no "ignore this line").
+
+## What the notice does not do
+
+It is not a consent mechanism, not a signature, and not a legal opinion about whether a given
+deployment is a "provider" or a "deployer" under the AI Act. It is the transparency the recipient
+is owed: that the text came from a machine, and who put that machine to work.
+
+## Review checklist
+
+- [ ] every outbound adapter sets the three headers
+- [ ] JSON payloads carry `ai_disclosure`
+- [ ] the body contains the human-readable sentence in the recipient's language
+- [ ] the sentence names the owner or organization on whose behalf the message was sent
+- [ ] turning disclosure off requires an explicit configuration change

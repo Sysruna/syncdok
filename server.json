@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/syncdok",
+  "title": "Sysruna syncdok",
+  "description": "ToS-safe multi-agent docking hub uniting MCP, BYOK, local, and webhook agents with Invite &...",
+  "version": "0.3.0",
+  "websiteUrl": "https://www.sysruna.com/oss/syncdok",
+  "repository": {
+    "url": "https://github.com/Sysruna/syncdok",
+    "source": "github",
+    "id": "1495842703"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:3000/mcp"
+    }
+  ]
+}

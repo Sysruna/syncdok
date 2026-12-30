@@ -1,5 +1,7 @@
 # Security policy
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Sysruna/syncdok/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Sysruna/syncdok)
+
 ## Reporting a vulnerability
 
 Please email the maintainers privately instead of opening a public issue. Include
