@@ -45,6 +45,13 @@ jobs:
           echo "Checking commits in ${range}"
           status=0
           for sha in $(git rev-list --no-merges "$range"); do
+            # Dependabot bot commits are exempt from the Signed-off-by trailer (DCO 1.1).
+            ident=$(git show -s --format='%an <%ae>' "$sha")
+            case "$ident" in
+              *dependabot\[bot\]*)
+                echo "skip ${sha:0:8} $ident (dependabot[bot] commit; DCO sign-off not required)"
+                continue ;;
+            esac
             subject=$(git show -s --format=%s "$sha")
             author_email=$(git show -s --format=%ae "$sha" | tr '[:upper:]' '[:lower:]')
             signed_emails=$(git show -s --format=%B "$sha" \
